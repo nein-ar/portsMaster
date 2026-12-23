@@ -1,0 +1,16 @@
+{{ $site := .Site.Data.site }}
+{{ template "partials/quick-links.html" . }}
+
+<div class="section-header">recent port updates</div>
+
+{{ template "partials/ports-table.html" (dict "root" . "keys" $site.recent "class" "recent-updates" "category" true "ago" true "titles" (list "port" "version" "category" "description" "updated")) }}
+
+<div class="section-header">categories</div>
+{{ template "partials/category-grid.html" . }}
+
+<div class="section-header">recent commits</div>
+<div class="commit-log">
+	{{ range first 5 .Site.Data.commits }}
+	{{ template "partials/commit-entry.html" (dict "commit" . "site" $.Site) }}
+	{{ end }}
+</div>

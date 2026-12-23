@@ -1,0 +1,3 @@
+name = "derive"
+extends = "base"
+description = "Derive Linux: its two skins, masthead and links."

@@ -1,0 +1,53 @@
+{{ $s := .Site.Data.site }}	<div class="section-header">repository summary</div>
+	<table>
+		<thead>
+			<tr>
+				<th>metric</th>
+				<th class="text-right">value</th>
+				<th class="text-right">share</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td><a href="{{ href .Page.Path "/search/index.html?q=*" }}">total ports</a></td>
+				<td class="text-right">{{ $s.total_ports }}</td>
+				<td class="text-right">100%</td>
+			</tr>
+			<tr>
+				<td>categories</td>
+				<td class="text-right">{{ len $s.categories }}</td>
+				<td class="text-right">-</td>
+			</tr>
+			<tr>
+				<td><a href="{{ href .Page.Path "/search/index.html?q=is:updated" }}">updated (7d)</a></td>
+				<td class="text-right">{{ $s.updated_this_week }}</td>
+				<td class="text-right">{{ if gt $s.total_ports 0 }}{{ printf "%.1f%%" (percent $s.updated_this_week $s.total_ports) }}{{ else }}-{{ end }}</td>
+			</tr>
+			<tr>
+				<td><a href="{{ href .Page.Path "/search/index.html?q=is:new" }}">new ports (30d)</a></td>
+				<td class="text-right">{{ $s.new_ports_count }}</td>
+				<td class="text-right">{{ if gt $s.total_ports 0 }}{{ printf "%.1f%%" (percent $s.new_ports_count $s.total_ports) }}{{ else }}-{{ end }}</td>
+			</tr>
+			<tr>
+				<td>total commits</td>
+				<td class="text-right">{{ $s.total_commits }}</td>
+				<td class="text-right">-</td>
+			</tr>
+			<tr>
+				<td><a href="{{ href .Page.Path "/search/index.html?q=is:broken" }}">broken ports</a></td>
+				<td class="text-right status-broken">{{ $s.broken_count }}</td>
+				<td class="text-right">{{ if gt $s.total_ports 0 }}{{ printf "%.1f%%" (percent $s.broken_count $s.total_ports) }}{{ else }}-{{ end }}</td>
+			</tr>
+			<tr>
+				<td><a href="{{ href .Page.Path "/search/index.html?q=is:unmaintained" }}">unmaintained</a></td>
+				<td class="text-right status-unmaintained">{{ $s.unmaintained_count }}</td>
+				<td class="text-right">{{ if gt $s.total_ports 0 }}{{ printf "%.1f%%" (percent $s.unmaintained_count $s.total_ports) }}{{ else }}-{{ end }}</td>
+			</tr>
+			<tr>
+				<td>build success</td>
+				<td class="text-right">{{ if gt $s.build.total 0 }}<span class="status-ok">{{ printf "%.1f%%" (percent $s.build.success $s.build.total) }}</span>{{ else }}-{{ end }}</td>
+				<td class="text-right">{{ $s.build.success }}/{{ $s.build.total }}</td>
+			</tr>
+		</tbody>
+	</table>
+	

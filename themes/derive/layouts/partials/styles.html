@@ -1,0 +1,19 @@
+{{ $skin := .Site.Params.default_theme }}<link rel="stylesheet" href="{{ href .Page.Path (asset "assets/theme-switch.css") }}"/>
+	<link rel="stylesheet" data-theme-css="shrub" media="{{ if eq $skin "shrub" }}all{{ else }}not all{{ end }}" href="{{ href .Page.Path (asset "assets/shrub/vars.css") }}"/>
+	<link rel="stylesheet" data-theme-css="shrub" media="{{ if eq $skin "shrub" }}all{{ else }}not all{{ end }}" href="{{ href .Page.Path (asset "assets/shrub/site.css") }}"/>
+	<link rel="stylesheet" data-theme-css="xplshn" media="{{ if eq $skin "xplshn" }}all{{ else }}not all{{ end }}" href="{{ href .Page.Path (asset "assets/xplshn/vars.css") }}"/>
+	<link rel="stylesheet" data-theme-css="xplshn" media="{{ if eq $skin "xplshn" }}all{{ else }}not all{{ end }}" href="{{ href .Page.Path (asset "assets/xplshn/site.css") }}"/>
+	<script>
+	// apply the saved theme before the first paint
+	(function () {
+		try {
+			var t = localStorage.getItem("ports-theme");
+			if (t !== "shrub" && t !== "xplshn") { return; }
+			document.documentElement.dataset.theme = t;
+			var links = document.querySelectorAll("link[data-theme-css]");
+			for (var i = 0; i < links.length; i++) {
+				links[i].media = links[i].getAttribute("data-theme-css") === t ? "all" : "not all";
+			}
+		} catch (e) {}
+	})();
+	</script>

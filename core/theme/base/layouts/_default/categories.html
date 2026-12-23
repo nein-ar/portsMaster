@@ -1,0 +1,8 @@
+<div class="breadcrumb">
+	<a href="{{ href .Page.Path "/index.html" }}">home</a> / categories
+</div>
+
+<div class="main-content">
+	<div class="section-header">all categories</div>
+	{{ template "partials/category-grid.html" . }}
+</div>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="{{ .Site.Config.LanguageCode }}"{{ with .Site.Params.default_theme }} data-theme="{{ . }}"{{ end }}>
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title>{{ .Page.Title }} - {{ .Site.Title }}</title>
+	{{ with .Site.Params.domain }}
+	<link rel="canonical" href="https://{{ . }}/{{ $.Page.Path }}"/>
+	{{ end }}
+	{{ with .Site.Params.favicon }}
+	<link rel="icon" href="{{ href $.Page.Path (asset .) }}"/>
+	{{ end }}
+	{{ if .Site.Params.feed }}
+	<link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ href .Page.Path "/feed.xml" }}"/>
+	{{ end }}
+	{{ template "partials/styles.html" . }}
+	{{ range .Site.Params.extra_css }}
+	<link rel="stylesheet" href="{{ href $.Page.Path (asset .) }}"/>
+	{{ end }}
+	{{ template "partials/scripts.html" . }}
+	{{ range .Site.Params.extra_js }}
+	<script defer src="{{ href $.Page.Path (asset .) }}"></script>
+	{{ end }}
+</head>
+<body>
+	<header>
+		{{ template "partials/top-bar.html" . }}
+		{{ template "partials/site-mark.html" . }}
+	</header>
+
+	<nav>
+		{{ range .Site.Params.nav_links }}
+		<a href="{{ href $.Page.Path .url }}"{{ if eq (href $.Page.Path .url) (href $.Page.Path (printf "/%s" $.Page.Path)) }} aria-current="page"{{ end }}>{{ .text }}</a>
+		{{ end }}
+		{{ template "partials/nav-end.html" . }}
+	</nav>
+
+	<div class="search-section">
+		{{ template "partials/search.html" . }}
+	</div>
+
+	{{ if .Site.Data.site }}
+	<div class="stats">
+		{{ template "partials/stats-line.html" . }}
+	</div>
+	{{ end }}
+
+	<main class="main-content">
+		{{ .Body }}
+	</main>
+
+	<footer>
+		{{ $src := .Site.Params.source_code_url }}
+		{{ .Site.Params.footer_text }} - Source: <a href="{{ $src }}">{{ trimPrefix (trimPrefix $src "https://") "http://" }}</a><br/>
+		{{ template "partials/footer-note.html" . }}
+	</footer>
+</body>
+</html>

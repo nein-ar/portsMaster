@@ -1,0 +1,18 @@
+{{ $c := .commit }}
+{{ $lines := split $c.message "\n" }}
+<div class="commit-entry"{{ if .full }} data-author="{{ $c.author }}" data-time="{{ (utc $c.date).Unix }}"{{ end }}>
+	<div class="commit-header">
+		<span class="commit-hash">{{ printf "%.7s" $c.hash }}</span>
+		<span class="commit-time">{{ if .full }}{{ date "2006-01-02 15:04 MST" (utc $c.date) }}{{ else }}{{ date "2006-01-02 15:04" $c.date }}{{ end }}</span>
+		<span class="commit-author">{{ $c.author }}</span>
+	</div>
+	<div class="commit-title">
+		<a href="{{ .site.Params.source_code_url }}/commit/{{ $c.hash }}"{{ if .full }} target="_blank"{{ end }}>{{ index $lines 0 }}</a>
+	</div>
+	{{ if gt (len $lines) 1 }}<div class="commit-msg">{{ join "\n" (slice $lines 1) }}</div>{{ end }}
+	{{ if and .full (or $c.added_files $c.modified_files $c.deleted_files) }}<div class="commit-files">
+		{{ range $c.added_files }}<span class="file-added">{{ . }}</span>{{ end }}
+		{{ range $c.modified_files }}<span class="file-modified">{{ . }}</span>{{ end }}
+		{{ range $c.deleted_files }}<span class="file-deleted">{{ . }}</span>{{ end }}
+	</div>{{ end }}
+</div>

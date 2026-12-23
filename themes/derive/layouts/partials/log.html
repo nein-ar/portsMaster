@@ -1,0 +1,4 @@
+<div id="viewer-term" tabindex="0"></div>
+		<script id="embedded-content" type="application/json">{{ safeJS (json (dict "content" .content)) }}</script>
+		<script src="{{ href .page.Path (asset "assets/microvt.js") }}"></script>
+		<script src="{{ href .page.Path (asset "assets/viewer.js") }}"></script>

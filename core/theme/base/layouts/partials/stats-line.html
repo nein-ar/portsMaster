@@ -1,0 +1,5 @@
+{{ $s := .Site.Data.site }}<span><strong>{{ $s.total_ports }}</strong> total ports</span>
+		<span><strong>{{ $s.updated_this_week }}</strong> updated this week</span>
+		<span><strong>{{ len $s.categories }}</strong> categories</span>
+		{{ if $s.builds.success_only }}<span><strong>{{ $s.build.success }}</strong> built</span>{{ else if gt $s.build.total 0 }}<span><strong>{{ $s.broken_count }}</strong> building failed</span>{{ end }}
+		<span>last update: {{ date "2006-01-02 15:04" $s.last_update }} UTC</span>

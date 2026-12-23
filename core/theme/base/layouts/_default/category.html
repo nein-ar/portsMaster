@@ -1,0 +1,12 @@
+{{ $category := .Page.Params.category }}
+<div class="breadcrumb">
+	<a href="{{ href .Page.Path "/index.html" }}">home</a> / <a href="{{ href .Page.Path "/categories/index.html" }}">categories</a> / {{ $category }}
+</div>
+
+<div class="section-header">Category: {{ $category }}</div>
+{{ range .Site.Data.site.categories }}
+{{ if eq .name $category }}
+<p>{{ plural .count "port" }}</p>
+{{ template "partials/ports-table.html" (dict "root" $ "keys" .ports "titles" (list "Port" "Version" "Description" "Updated")) }}
+{{ end }}
+{{ end }}

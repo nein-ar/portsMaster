@@ -1,0 +1,187 @@
+{{ $s := .Site.Data.site }}
+<div class="breadcrumb">
+	<a href="{{ href .Page.Path "/index.html" }}">home</a> / stats
+</div>
+
+<div class="main-content">
+{{ template "partials/stats-overview.html" . }}
+
+	<div class="two-col">
+		<div>
+			<div class="section-header">category distribution</div>
+			<table>
+				<thead>
+					<tr>
+						<th>category</th>
+						<th class="text-right">count</th>
+						<th>distribution</th>
+					</tr>
+				</thead>
+				<tbody>
+					{{ range $s.categories }}
+					{{ if gt .count 0 }}
+					<tr>
+						<td><a href="{{ href $.Page.Path (printf "/categories/%s/index.html" .name) }}">{{ .name }}</a></td>
+						<td class="text-right">
+							<span class="text-meta">{{ printf "%.1f%%" (percent .count $s.total_ports) }}</span>
+							{{ .count }}
+						</td>
+						<td class="dist-cell">
+							<div class="dist-bar-bg">
+								<div class="dist-bar-fill" style="width: {{ printf "%.1f%%" (percent .count $s.total_ports) }}"></div>
+							</div>
+						</td>
+					</tr>
+					{{ end }}
+					{{ end }}
+				</tbody>
+			</table>
+
+			<div class="section-header">license distribution</div>
+			<table>
+				<thead>
+					<tr>
+						<th>license</th>
+						<th class="text-right">count</th>
+					</tr>
+				</thead>
+				<tbody>
+					{{ range $license, $count := $s.license_stats }}
+					<tr>
+						<td>{{ $license }}</td>
+						<td class="text-right">
+							<span class="text-meta">{{ printf "%.1f%%" (percent $count $s.total_ports) }}</span>
+							{{ $count }}
+						</td>
+					</tr>
+					{{ end }}
+				</tbody>
+			</table>
+
+			{{ if $s.builds.targets }}
+			<div class="section-header">longest builds</div>
+			<table>
+				<thead>
+					<tr>
+						<th>port</th>
+						<th class="text-right">time</th>
+					</tr>
+				</thead>
+				<tbody>
+					{{ range $s.builds.slowest }}
+					<tr>
+						<td><a href="{{ href $.Page.Path (printf "/ports/%s/index.html" .key) }}">{{ .name }}</a></td>
+						<td class="text-right">{{ formatDuration .seconds }}</td>
+					</tr>
+					{{ end }}
+				</tbody>
+			</table>
+			{{ end }}
+
+			<div class="section-header">build statistics</div>
+			<table>
+				<tbody>
+					{{ if not $s.builds.success_only }}
+					<tr>
+						<td>successful builds</td>
+						<td class="text-right">
+							{{ if gt $s.build.total 0 }}<span class="text-meta">{{ printf "%.1f%%" (percent $s.build.success $s.build.total) }}</span>{{ end }}
+							<strong class="status-ok">{{ $s.build.success }}</strong>
+						</td>
+					</tr>
+					<tr>
+						<td>failed builds</td>
+						<td class="text-right">
+							{{ if gt $s.build.total 0 }}<span class="text-meta">{{ printf "%.1f%%" (percent $s.build.failed $s.build.total) }}</span>{{ end }}
+							<strong class="status-broken">{{ $s.build.failed }}</strong>
+						</td>
+					</tr>
+					{{ end }}
+					<tr>
+						<td>{{ if $s.builds.success_only }}ports built{{ else }}total builds attempted{{ end }}</td>
+						<td class="text-right">
+							{{ if gt $s.total_ports 0 }}<span class="text-meta">{{ printf "%.1f%%" (percent $s.build.total $s.total_ports) }}</span>{{ end }}
+							<strong>{{ $s.build.total }}</strong>
+						</td>
+					</tr>
+					{{ if gt $s.build.avg_time 0 }}
+					<tr>
+						<td>average build time</td>
+						<td class="text-right"><strong>{{ formatDuration $s.build.avg_time }}</strong></td>
+					</tr>
+					<tr>
+						<td>total build effort</td>
+						<td class="text-right"><strong>{{ formatDuration $s.build.total_time }}</strong></td>
+					</tr>
+					{{ end }}
+				</tbody>
+			</table>
+		</div>
+
+		<div>
+			<div class="section-header">commit activity (history)</div>
+			<div class="activity-chart-container">
+				<div class="activity-chart">
+					{{ range $s.daily }}
+					<div title="{{ .date }}: {{ .count }} commits" class="activity-bar" style="height: {{ min 100 (div (mul .count 100) $s.max_daily_commits) }}%"></div>
+					{{ end }}
+				</div>
+			</div>
+			<p class="text-meta">showing activity over time. each bar represents one day.</p>
+
+			<div class="section-header">top contributors</div>
+			<table>
+				<thead>
+					<tr>
+						<th>contributor</th>
+						<th class="text-right">commits</th>
+					</tr>
+				</thead>
+				<tbody>
+					{{ range $s.contributors }}
+					<tr>
+						<td>
+							<a href="{{ href $.Page.Path (printf "/search/index.html?q=author:%s" (urlquery .name)) }}" title="{{ .tooltip }}" class="text-bold contributor-name">{{ .name }}</a>
+						</td>
+						<td class="text-right">
+							{{ if gt $s.total_commits 0 }}<span class="text-meta">{{ printf "%.1f%%" (percent .count $s.total_commits) }}</span>{{ end }}
+							{{ .count }}
+						</td>
+					</tr>
+					{{ end }}
+				</tbody>
+			</table>
+
+			<div class="section-header">recipe complexity</div>
+			<p class="text-meta">
+				lines in build scripts. total: {{ $s.total_recipe_lines }}.
+				{{ if $s.top5_line_percent }}top 5: {{ printf "%.1f%%" $s.top5_line_percent }}.{{ end }}
+			</p>
+			<table>
+				<thead>
+					<tr>
+						<th>port</th>
+						<th class="text-right">lines</th>
+					</tr>
+				</thead>
+				<tbody>
+					{{ range $s.top_recipes }}
+					{{ if gt .recipe_lines 0 }}
+					<tr>
+						<td><a href="{{ href $.Page.Path (printf "/ports/%s/%s/index.html" .category .name) }}">{{ .name }}</a></td>
+						<td class="text-right">
+							<span class="text-meta">{{ printf "%.1f%%" .line_percent }}</span>
+							{{ .recipe_lines }}
+						</td>
+					</tr>
+					{{ end }}
+					{{ end }}
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div class="stats-footer">
+		<p class="text-meta">last updated: {{ formatTime $s.last_update }}</p>
+	</div>
+</div>
