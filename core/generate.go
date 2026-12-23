@@ -28,8 +28,9 @@ type generator struct {
 	cfg *config.Config
 	// successOnly is the distribution's, see Distro
 	successOnly bool
-	content *writer
-	data    *writer
+	target      func(string) (string, []string)
+	content     *writer
+	data        *writer
 }
 
 func newGenerator(cfg *config.Config) (*generator, error) {

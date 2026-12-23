@@ -2,7 +2,7 @@
 <div class="targets">
 	{{ range .port.targets }}
 	<div class="target {{ .state }}{{ if .stale }} stale{{ end }}">
-		<span class="stat-label">{{ .target }}</span>
+		<span class="stat-label">{{ .label }}{{ if .via }}, from {{ .via }}{{ end }}</span>
 		<strong>{{ if eq .state "none" }}not built{{ else if .stale }}built {{ .version }}{{ else }}{{ .state }}{{ end }}</strong>
 		{{ if .seconds }}<span>{{ formatDuration .seconds }} on {{ .machine }}</span>{{ end }}
 		{{ if and .relative (ne $.port.name $.site.Data.site.builds.reference) }}<span>{{ .relative }}% of {{ $.site.Data.site.builds.reference }}</span>{{ end }}

@@ -8,7 +8,7 @@
 <div class="matrix-summary">
 	{{ range $b.targets }}
 	<div class="stat-box">
-		<span class="stat-label">{{ .target }}</span>
+		<span class="stat-label">{{ .label }}</span>
 		<span class="stat-value">{{ .built }}/{{ $site.total_ports }}</span>
 		<div class="dist-bar-bg"><div class="dist-bar-fill" style="width: {{ .percent }}%"></div></div>
 		<span class="text-meta">{{ .percent }}% built{{ if .failed }}, {{ .failed }} failed{{ end }}{{ if .stale }}, {{ .stale }} from an older recipe{{ end }}</span>
@@ -27,7 +27,7 @@
 	</select>
 	<select id="matrix-target">
 		<option value="">on any target</option>
-		{{ range $i, $t := $b.targets }}<option value="{{ $i }}">{{ $t.target }}</option>{{ end }}
+		{{ range $i, $t := $b.targets }}<option value="{{ $i }}">{{ $t.label }}</option>{{ end }}
 	</select>
 	<select id="matrix-order">
 		<option value="name">by name</option>
@@ -37,12 +37,13 @@
 	<span class="text-meta" id="matrix-count"></span>
 </div>
 
+<div class="table-scroll">
 <table class="matrix">
 	<thead>
 		<tr>
 			<th>port</th>
 			<th>version</th>
-			{{ range $b.targets }}<th>{{ .target }}</th>{{ end }}
+			{{ range $b.targets }}<th>{{ .label }}</th>{{ end }}
 			<th class="text-right">installed</th>
 		</tr>
 	</thead>
@@ -55,7 +56,7 @@
 			<td class="version">{{ $p.version }}</td>
 			{{ range $p.targets }}
 			<td class="cell {{ .state }}{{ if .stale }} stale{{ end }}" data-state="{{ .state }}{{ if .stale }} stale{{ end }}"{{ if .version }} title="built {{ .version }}"{{ end }}>
-				{{ if eq .state "none" }}-{{ else if .seconds }}{{ formatDuration .seconds }}{{ else }}{{ .state }}{{ end }}
+				{{ if eq .state "none" }}-{{ else if .seconds }}{{ formatDuration .seconds }}{{ else }}{{ .state }}{{ end }}{{ if .via }} <span class="text-meta">{{ .via }}</span>{{ end }}
 			</td>
 			{{ end }}
 			<td class="text-right">{{ if $first.installed_size }}{{ formatBytes $first.installed_size }}{{ else }}-{{ end }}</td>
@@ -63,4 +64,5 @@
 		{{ end }}
 	</tbody>
 </table>
+</div>
 {{ template "partials/build-note.html" . }}

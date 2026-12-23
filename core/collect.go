@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -40,7 +41,7 @@ func collect(ctx context.Context, cfg *config.Config, d *Distro, objects *cache.
 		}
 	}
 	if status := cfg.BuildStatus(); d.Builds != nil && status != "" {
-		if err := addBuilds(d, status, filepath.Join(cfg.CacheDir, "ci"), ports); err != nil {
+		if err := addBuilds(d, status, filepath.Join(cfg.CacheDir, "ci"), cfg.Targets, ports); err != nil {
 			log.Printf("warning: build status: %v", err)
 		}
 	}
@@ -56,7 +57,19 @@ func collect(ctx context.Context, cfg *config.Config, d *Distro, objects *cache.
 	return tree, nil
 }
 
-func addBuilds(d *Distro, status, dir string, ports []*model.Port) error {
+// byTargets puts the builds in the order of the configured targets, so that
+// the first speaks for the port. others follow as they came
+func byTargets(builds []*model.Build, targets []string) {
+	at := func(b *model.Build) int {
+		if i := slices.Index(targets, b.Target); i >= 0 {
+			return i
+		}
+		return len(targets)
+	}
+	slices.SortStableFunc(builds, func(a, b *model.Build) int { return at(a) - at(b) })
+}
+
+func addBuilds(d *Distro, status, dir string, targets []string, ports []*model.Port) error {
 	data, err := fetch.Cached(status, dir)
 	if data == nil {
 		return err
@@ -72,6 +85,7 @@ func addBuilds(d *Distro, status, dir string, ports []*model.Port) error {
 		if p.Builds = builds[p.Key()]; p.Builds == nil {
 			p.Builds = builds[p.Name]
 		}
+		byTargets(p.Builds, targets)
 	}
 	return nil
 }

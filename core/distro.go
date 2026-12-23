@@ -19,6 +19,9 @@ type Distro struct {
 	// SuccessOnly says that file records what was built and never what failed,
 	// so no rate of success can be told from it
 	SuccessOnly bool
+	// Target names a column of the build matrix, and the targets whose build
+	// serves it when it has none of its own, best first
+	Target func(target string) (label string, fallbacks []string)
 	// Packages adds the built packages found below root to their ports
 	Packages func(root string, ports []*model.Port) error
 	// Themes the program carries, by name, besides the base theme
