@@ -75,10 +75,12 @@ header p {
   align-items: baseline;
 }
 
-.w-100p { width: 100px; }
-.m-0 { margin: 0; }
-.opacity-1 { opacity: 1; }
-.mr-5 { margin-right: 5px; }
+.dist-cell { width: 100px; }
+.stat-row .text-meta,
+td > .text-meta,
+.stat-value-container > .text-meta,
+.dep-item > .picon,
+.dep-item > .picon-compose { margin-right: 5px; }
 .status-orange { color: orange; font-weight: bold; }
 
 .text-meta { color: var(--text-muted); font-size: 12px; }
@@ -658,7 +660,7 @@ footer::before {
   margin-bottom: 1.875rem;
 }
 
-.stat-box.clickable:hover {
+a.stat-box:hover {
   background: var(--table-hover);
   border-color: var(--header-border);
 }
@@ -785,17 +787,13 @@ footer::before {
 .text-bold { font-weight: bold; }
 .text-tiny { font-size: 0.6875rem; font-family: monospace; }
 .text-right { text-align: right; }
-.mt-30 { margin-top: 1.875rem; }
-.ml-10 { margin-left: 0.625rem; }
+.two-col > div > :not(:first-child).section-header,
+.stats-footer { margin-top: 1.875rem; }
+.flex-center > a.text-tiny,
+.port-summary > .status-unmaintained { margin-left: 0.625rem; }
 .flex-center { display: flex; align-items: center; }
 
-.p-20 { padding: 1.25rem; }
-
-.text-center { text-align: center; }
-.text-error { color: var(--status-err); font-weight: bold; }
-
-.display-none { display: none !important; }
-.display-block { display: block !important; }
+.commit-list > p { padding: 1.25rem; text-align: center; }
 
 .search-results-info {
   text-align: center;

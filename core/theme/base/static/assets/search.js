@@ -1,201 +1,161 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const searchForm = document.getElementById('searchForm');
-    if (!searchForm) return;
+// search over ports.json. terms are joined by "and" and "or", "not" or "!"
+// negates one, and field:value asks one field
+(() => {
+	const $ = id => document.getElementById(id);
+	const results = $("results");
+	if (!results) return;
 
-    const queryInput = document.getElementById('query');
-    const resultsDiv = document.getElementById('results');
-    const resultsBody = document.getElementById('resultsBody');
-    const resultCount = document.getElementById('resultCount');
-    const queryDisplay = document.getElementById('queryDisplay');
-    const searchTimeDisplay = document.getElementById('searchTime');
+	const form = $("searchForm") || document.querySelector("main .search-box");
+	const input = form.querySelector('input[type="text"]');
+	const category = form.querySelector("select");
+	const index = new URL(results.dataset.index, location);
+	const limit = 200;
+	let ports = [];
 
-    const searchName = document.getElementById('search_name');
-    const searchDesc = document.getElementById('search_desc');
-    const searchFiles = document.getElementById('search_files');
-    const searchDeps = document.getElementById('search_deps');
-    const filterCategory = document.getElementById('filter-category');
+	const has = (text, v) => (text || "").toLowerCase().includes(v);
+	const any = (list, v) => (list || []).some(text => has(text, v));
+	const since = days => p => p.dt > Date.now() / 1000 - days * 86400;
+	const never = () => false;
 
-    let portsData = [];
-    const baseUrl = document.body.dataset.baseUrl || '';
+	const states = {
+		broken: p => p.br || p.st === "failed",
+		unmaintained: p => p.un,
+		new: since(30),
+		updated: since(7),
+	};
+	const fields = {
+		name: v => p => has(p.n, v),
+		description: v => p => has(p.d, v),
+		category: v => p => p.c === v,
+		license: v => p => has(p.l, v),
+		maintainer: v => p => has(p.a, v),
+		provides: v => p => any(p.pds, v),
+		depends: v => p => any(p.dps, v),
+		is: v => states[v] || never,
+		since: v => {
+			const [, n, unit] = /^(\d+)([dwm]?)$/.exec(v) || [];
+			return n ? since(n * ({ w: 7, m: 30 }[unit] || 1)) : never;
+		},
+	};
+	Object.assign(fields, { desc: fields.description, cat: fields.category, dep: fields.depends, author: fields.maintainer });
 
-    // Data loading
-    //
-    fetch(baseUrl + '/ports.json')
-        .then(r => r.json())
-        .then(data => {
-            portsData = data || [];
-            
-            // automatic search from URL
-            //
-            const urlParams = new URLSearchParams(window.location.search);
-            const q = urlParams.get('query') || urlParams.get('q');
-            if (q) {
-                queryInput.value = q;
-                performSearch(q);
-            }
-        });
+	// where a term without a field looks: as ticked, or name and description
+	const places = [
+		["search_name", true, fields.name],
+		["search_desc", true, fields.description],
+		["search_files", false, fields.provides],
+		["search_deps", false, fields.depends],
+	];
+	const plain = v => {
+		if (v === "*") return () => true;
+		const tests = places.filter(([id, on]) => $(id) ? $(id).checked : on).map(([, , field]) => field(v));
+		return p => tests.some(test => test(p));
+	};
 
-    searchForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        performSearch(queryInput.value);
-        const url = new URL(window.location);
-        url.searchParams.set('q', queryInput.value);
-        window.history.pushState({}, '', url);
-    });
+	const unquote = text => text.replace(/^"|"$/g, "");
+	const term = text => {
+		let negate = false;
+		text = text.replace(/^(!\s*|not\s+)/, () => (negate = true, ""));
+		const [, field, value] = /^(?:([a-z]+):)?(.*)$/.exec(text);
+		const test = fields[field] ? fields[field](unquote(value)) : plain(unquote(text));
+		return negate ? p => !test(p) : test;
+	};
 
-    queryInput.addEventListener('input', () => {
-        const q = queryInput.value.trim();
-        if (q.length > 2 || q === '*') {
-            performSearch(q);
-        }
-    });
+	const compile = query => {
+		const groups = query.split(/\s*\|\|\s*|\s+or\s+/).filter(Boolean)
+			.map(group => group.split(/\s*&&\s*|\s+and\s+/).filter(Boolean).map(term));
+		return p => groups.some(tests => tests.every(test => test(p)));
+	};
 
-    function performSearch(query) {
-        const startTime = performance.now();
-        const rawQuery = query.toLowerCase().trim();
-        
-        if (!rawQuery) {
-            resultsDiv.classList.add('display-none');
-            return;
-        }
+	const element = (tag, name, text) => {
+		const e = document.createElement(tag);
+		e.className = name;
+		e.textContent = text;
+		return e;
+	};
 
-        let filtered = portsData;
+	// the words of a plain query, marked where a description has them
+	const marked = (text, query) => {
+		const words = /:|^\*$/.test(query) ? [] :
+			query.split(/\s+/).filter(w => w.length > 2 && !["and", "not"].includes(w.toLowerCase()));
+		if (!words.length) return [text];
+		const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+		return text.split(new RegExp(`(${escaped.join("|")})`, "gi"))
+			.map((part, i) => i % 2 ? element("span", "match-highlight", part) : part);
+	};
 
-        if (rawQuery !== '*') {
-            filtered = portsData.filter(p => evaluateQuery(p, rawQuery));
-        }
+	const link = (a, text, path) => {
+		a.textContent = text;
+		a.href = new URL(path, index);
+	};
 
-        // dropdown filter application
-        //
-        if (filterCategory.value) {
-            filtered = filtered.filter(p => p.c === filterCategory.value);
-        }
+	const row = (p, query) => {
+		const tr = $("result").content.firstElementChild.cloneNode(true);
+		const [name, version, group, summary] = tr.cells;
+		const status = p.st === "success" ? "success" : p.st === "failed" || p.br ? "failed" : "none";
+		name.querySelector(".status-dot").classList.add(status);
+		link(name.querySelector("a"), p.n, `ports/${p.c}/${p.n}/index.html`);
+		version.textContent = p.v;
+		link(group.querySelector("a"), "/" + p.c, `categories/${p.c}/index.html`);
+		summary.append(...marked(p.d, query));
+		if (p.un) summary.append(" ", element("span", "status-unmaintained", "unmaintained"));
+		return tr;
+	};
 
-        const endTime = performance.now();
-        displayResults(filtered, query, Math.round(endTime - startTime));
-    }
+	const search = () => {
+		const start = performance.now();
+		const query = input.value.trim() || (category.value ? "*" : "");
+		results.hidden = !query;
+		if (!query) return;
 
-    // Query evaluation
-    //
-    function evaluateQuery(p, query) {
-        // support logical OR
-        //
-        const orGroups = query.split(/\|\||\s+OR\s+/i);
-        return orGroups.some(group => {
-            const trimmedGroup = group.trim();
-            if (!trimmedGroup) return false;
-            // support logical AND
-            //
-            const tokens = trimmedGroup.split(/&&|\s+AND\s+/i);
-            return tokens.every(token => matchToken(p, token.trim()));
-        });
-    }
+		const match = compile(query.toLowerCase());
+		const found = ports.filter(p => match(p) && (!category.value || p.c === category.value));
+		const rows = found.slice(0, limit).map(p => row(p, query));
+		if (found.length > limit) {
+			const tr = document.createElement("tr");
+			const td = element("td", "search-results-info", `showing first ${limit} of ${found.length} results, refine your search for more`);
+			td.colSpan = 4;
+			tr.append(td);
+			rows.push(tr);
+		}
+		$("resultsBody").replaceChildren(...rows);
+		$("resultCount").textContent = found.length;
+		$("queryDisplay").textContent = query;
+		$("searchTime").textContent = Math.round(performance.now() - start);
+	};
 
-    function matchToken(p, token) {
-        if (!token) return true;
-        let text = token;
-        let invert = false;
-        if (text.startsWith('!')) { invert = true; text = text.substring(1); }
-        if (text.startsWith('NOT ')) { invert = true; text = text.substring(4); }
+	const address = () => {
+		const url = new URL(location);
+		url.searchParams.set("q", input.value);
+		history.replaceState(null, "", url);
+	};
 
-        let match = false;
-        if (text.startsWith('name:')) match = p.n.toLowerCase().includes(text.substring(5));
-        else if (text.startsWith('desc:') || text.startsWith('description:')) match = p.d.toLowerCase().includes(text.substring(text.indexOf(':') + 1));
-        else if (text.startsWith('cat:') || text.startsWith('category:')) match = p.c.toLowerCase() === text.substring(text.indexOf(':') + 1);
-        else if (text.startsWith('dep:') || text.startsWith('depends:')) match = p.dps && p.dps.some(d => d.toLowerCase().includes(text.substring(text.indexOf(':') + 1)));
-        else if (text.startsWith('provides:')) match = p.pds && p.pds.some(f => f.toLowerCase().includes(text.substring(9)));
-        else if (text === 'is:broken') match = p.br || p.st === 'failed';
-        else if (text === 'is:unmaintained') match = p.un;
-        else if (text === 'is:new') {
-            const thirtyDaysAgo = (Date.now() / 1000) - (30 * 86400000 / 1000);
-            match = p.dt > thirtyDaysAgo;
-        }
-        else if (text === 'is:updated') {
-            const sevenDaysAgo = (Date.now() / 1000) - (7 * 86400000 / 1000);
-            match = p.dt > sevenDaysAgo;
-        }
-        else if (text.startsWith('since:')) {
-            const val = text.substring(6);
-            const num = parseInt(val);
-            const unit = val.slice(-1);
-            const now = Date.now() / 1000;
-            let limit = 0;
-            if (unit === 'd') limit = now - (num * 24 * 3600);
-            else if (unit === 'w') limit = now - (num * 7 * 24 * 3600);
-            else if (unit === 'm') limit = now - (num * 30 * 24 * 3600);
-            else limit = now - (num * 24 * 3600);
-            match = p.dt > limit;
-        }
-        else {
-            // multicore field check
-            //
-            let fieldsMatch = false;
-            if (searchName.checked && p.n.toLowerCase().includes(text)) fieldsMatch = true;
-            if (searchDesc.checked && p.d.toLowerCase().includes(text)) fieldsMatch = true;
-            if (searchFiles.checked && p.pds?.some(f => f.toLowerCase().includes(text))) fieldsMatch = true;
-            if (searchDeps.checked && p.dps?.some(d => d.toLowerCase().includes(text))) fieldsMatch = true;
-            match = fieldsMatch;
-        }
+	fetch(index)
+		.then(response => {
+			if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+			return response.json();
+		})
+		.then(data => {
+			ports = data;
+			const given = new URLSearchParams(location.search);
+			input.value = given.get("query") || given.get("q") || "";
+			category.value = given.get("cat") || "";
+			search();
 
-        return invert ? !match : match;
-    }
-
-    // Result display
-    //
-    function displayResults(results, query, time) {
-        resultsDiv.classList.remove('display-none');
-        resultsDiv.classList.add('display-block');
-        resultCount.textContent = results.length;
-        queryDisplay.textContent = query;
-        searchTimeDisplay.textContent = time;
-        resultsBody.innerHTML = '';
-
-        results.slice(0, 200).forEach(p => {
-            const row = document.createElement('tr');
-            const portUrl = baseUrl + '/ports/' + p.c + '/' + p.n + '/index.html';
-            const catUrl = baseUrl + '/categories/' + p.c + '/index.html';
-            
-            let statusClass = 'none';
-            if (p.st === 'success') statusClass = 'success';
-            else if (p.st === 'failed') statusClass = 'failed';
-            else if (p.br) statusClass = 'failed';
-
-            row.innerHTML = `
-                <td>
-                    <div class="flex-center">
-                        <span class="status-dot ${statusClass}"></span>
-                        <a href="${portUrl}" class="port-name">${p.n}</a>
-                    </div>
-                </td>
-                <td class="version">${p.v}</td>
-                <td><a href="${catUrl}">/${p.c}</a></td>
-                <td>
-                    ${highlightMatch(p.d, query)}
-                    ${p.un ? '<span class="status-unmaintained ml-10">unmaintained</span>' : ''}
-                </td>
-            `;
-            resultsBody.appendChild(row);
-        });
-
-        if (results.length > 200) {
-            const moreRow = document.createElement('tr');
-            moreRow.innerHTML = `<td colspan="4" class="search-results-info">Showing first 200 of ${results.length} results. Refine your search for more.</td>`;
-            resultsBody.appendChild(moreRow);
-        }
-    }
-
-    // Match highlighting
-    //
-    function highlightMatch(text, query) {
-        if (!query || query.includes(':') || query === '*') return text;
-        const words = query.split(/\s+/).filter(w => w.length > 2 && !['and', 'or', 'not'].includes(w.toLowerCase()));
-        if (words.length === 0) return text;
-        
-        let highlighted = text;
-        words.forEach(word => {
-            const regex = new RegExp(`(${word})`, 'gi');
-            highlighted = highlighted.replace(regex, '<span class="match-highlight">$1</span>');
-        });
-        return highlighted;
-    }
-});
+			input.addEventListener("input", () => {
+				const length = input.value.trim().length;
+				if (length > 2 || length === 0 || input.value.trim() === "*") search();
+			});
+			category.addEventListener("change", search);
+			form.addEventListener("submit", e => {
+				e.preventDefault();
+				address();
+				search();
+			});
+			form.addEventListener("reset", () => results.hidden = true);
+		})
+		.catch(error => {
+			results.hidden = false;
+			results.textContent = `the port index did not load: ${error.message}`;
+		});
+})();

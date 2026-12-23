@@ -2,14 +2,10 @@ package core
 
 import (
 	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"io/fs"
-	"log"
 	"maps"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -98,15 +94,6 @@ func (e *Engine) Load(ctx context.Context) (*ssg.Site, error) {
 			"commits":     out.recent,
 		})
 	}
-	if e.cfg.Fortunes != "" {
-		script, err := e.fortunes(siteCfg)
-		if err != nil {
-			log.Printf("warning: fortunes: %v", err)
-		} else if script != nil {
-			site.AddOutput("assets/fortunes.js", script)
-		}
-	}
-
 	return site, nil
 }
 
@@ -156,62 +143,4 @@ func (e *Engine) siteConfig() *ssg.Config {
 		sc.StaticDirs = append(sc.StaticDirs, cfg.AssetsDir)
 	}
 	return sc
-}
-
-const fortuneMark = "!---"
-
-// fortunes makes a script that shows one of the lines of the fortunes file
-func (e *Engine) fortunes(sc *ssg.Config) ([]byte, error) {
-	content, err := e.readFortunes(sc)
-	if err != nil {
-		return nil, err
-	}
-	var fortunes []string
-	for _, part := range strings.Split(string(content), fortuneMark) {
-		if text := strings.TrimSpace(part); text != "" {
-			fortunes = append(fortunes, text)
-		}
-	}
-	if len(fortunes) == 0 {
-		return nil, nil
-	}
-	list, err := json.Marshal(fortunes)
-	if err != nil {
-		return nil, err
-	}
-	return []byte("document.addEventListener('DOMContentLoaded', () => {\n" +
-		"\tconst fortunes = " + string(list) + ";\n" +
-		"\tconst el = document.getElementById('fortune-text');\n" +
-		"\tif (el && fortunes.length > 0) {\n" +
-		"\t\tel.innerText = fortunes[Math.floor(Math.random() * fortunes.length)];\n" +
-		"\t}\n" +
-		"});\n"), nil
-}
-
-// readFortunes looks for the file as given, among the assets, then in the
-// static files of the site and its themes
-func (e *Engine) readFortunes(sc *ssg.Config) ([]byte, error) {
-	name := e.cfg.Fortunes
-	if fetch.IsRemote(name) || filepath.IsAbs(name) {
-		return fetch.Read(name)
-	}
-	for _, candidate := range []string{name, filepath.Join(e.cfg.AssetsDir, name)} {
-		data, err := os.ReadFile(candidate)
-		if !errors.Is(err, fs.ErrNotExist) {
-			return data, err
-		}
-	}
-	layers, err := sc.StaticLayers()
-	if err != nil {
-		return nil, err
-	}
-	for i := len(layers) - 1; i >= 0; i-- {
-		for _, candidate := range []string{path.Join("assets", name), name} {
-			data, err := fs.ReadFile(layers[i], candidate)
-			if !errors.Is(err, fs.ErrNotExist) {
-				return data, err
-			}
-		}
-	}
-	return nil, fmt.Errorf("%s: %w", name, fs.ErrNotExist)
 }

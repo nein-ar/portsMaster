@@ -68,7 +68,6 @@ type Config struct {
 
 	ExtraCSS []string `toml:"extra_css"`
 	ExtraJS  []string `toml:"extra_js"`
-	Fortunes string   `toml:"fortunes"`
 }
 
 func New() *Config {
@@ -82,6 +81,7 @@ func New() *Config {
 		PortsPath:   "ports",
 		AssetsDir:   "assets",
 		Theme:       "base",
+		ExtraJS:     []string{"assets/search.js", "assets/commits.js"},
 		ThemesDir:   "themes",
 		LayoutsDir:  "layouts",
 		ContentDir:  "content",

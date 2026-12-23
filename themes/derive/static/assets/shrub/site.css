@@ -236,21 +236,23 @@ footer {
   align-items: center;
 }
 
-.w-100p { width: 100px; }
-.m-0 { margin: 0; }
-.mr-5 { margin-right: 5px; }
-.opacity-1 { opacity: 1; }
+.dist-cell { width: 100px; }
+.stat-row .text-meta,
+td > .text-meta,
+.stat-value-container > .text-meta,
+.dep-item > .picon,
+.dep-item > .picon-compose { margin-right: 5px; }
 .status-orange { color: var(--accent); font-weight: 600; }
 .text-bold { font-weight: 600; }
 .text-tiny { font-size: 0.76rem; }
 .text-right { text-align: right; }
-.mt-30 { margin-top: 1.875rem; }
-.ml-10 { margin-left: 0.625rem; }
-.p-20 { padding: 0.6rem; }
-.text-center { text-align: center; }
-.text-error { color: var(--accent-strong); font-weight: 600; }
-.display-none { display: none !important; }
-.display-block { display: block !important; }
+.two-col > div > :not(:first-child).section-header,
+.stats-footer { margin-top: 1.875rem; }
+.flex-center > a.text-tiny,
+.port-summary > .status-unmaintained { margin-left: 0.625rem; }
+.commit-list > p { padding: 0.6rem; text-align: center; }
+/* shrub has no quick links */
+.quick-links { display: none; }
 
 .quick-links,
 .filter-bar,

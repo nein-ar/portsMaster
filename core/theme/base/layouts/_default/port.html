@@ -16,13 +16,14 @@
 		<span class="text-meta"> | hash: <code class="text-tiny">{{ printf "%.12s" .hash }}...</code></span>
 		{{ end }}
 	</p>
+	{{ template "partials/port-head.html" (dict "port" . "page" $.Page) }}
 </div>
 
 <div class="two-col">
 	<div class="metadata-section">
 		<div class="section-header">metadata</div>
 		<div class="port-info">
-			<p><strong>maintainer:</strong>
+			<p{{ if not (or .is_unmaintained .maintainer) }} class="unset"{{ end }}><strong>maintainer:</strong>
 				{{ if .is_unmaintained }}
 				<span class="status-unmaintained">unmaintained</span>
 				{{ else }}
@@ -30,7 +31,7 @@
 				{{ end }}
 			</p>
 			{{ if .upstream }}
-			<p> | <strong>upstream:</strong> <a href="{{ .upstream }}">{{ .upstream }}</a></p>
+			<p> | <strong>upstream:</strong> <a href="{{ if hasPrefix .upstream "git://" }}{{ safeURL .upstream }}{{ else }}{{ .upstream }}{{ end }}">{{ .upstream }}</a></p>
 			{{ end }}
 			<p> | <strong>package path:</strong> <code class="text-tiny">{{ .category }}/{{ .name }}</code></p>{{ range .facts }}
 			<p> | <strong>{{ .name }}:</strong> {{ .value }}</p>{{ end }}
@@ -43,7 +44,7 @@
 			{{ end }}
 		</div>
 
-		<div class="section-header mt-30">dependencies</div>
+		<div class="section-header">dependencies</div>
 		{{ if .deps }}
 		<ul class="dep-list">
 			{{ range .deps }}
@@ -55,13 +56,7 @@
 				{{ else }}
 				<span class="text-bold">{{ .name }}</span>
 				{{ end }}
-				{{ if eq .type "build" }}
-				<span class="dep-type"> [build]</span>
-				{{ else if eq .type "run" }}
-				<span class="dep-type"> [run]</span>
-				{{ else if eq .type "link" }}
-				<span class="dep-type"> [link]</span>
-				{{ end }}{{ with .use }}<span class="dep-type"> with {{ . }}</span>{{ end }}
+				{{ with .type }}<span class="dep-type"> [{{ . }}]</span>{{ end }}{{ with .use }}<span class="dep-type"> with {{ . }}</span>{{ end }}
 			</li>
 			{{ end }}
 		</ul>
@@ -70,7 +65,7 @@
 		{{ end }}{{ template "partials/port-after-deps.html" (dict "port" . "ports" $ports "page" $.Page) }}
 
 		{{ if .packages }}
-		<div class="section-header mt-30">binary packages</div>
+		<div class="section-header">binary packages</div>
 		<table>
 			<thead>
 				<tr>
@@ -90,7 +85,7 @@
 		{{ end }}
 
 		{{ if .files }}
-		<div class="section-header mt-30">files</div>
+		<div class="section-header">files</div>
 		<ul class="dep-list">
 			{{ range .files }}
 			{{ if ne .name "ci_log.txt" }}
@@ -123,7 +118,7 @@
 					<strong class="status-orange">{{ .ci.status }}</strong>
 					{{ end }}
 					{{ if $p.log_url }}
-					<a href="{{ href $.Page.Path $p.log_url }}" class="ml-10 text-tiny" target="_blank">[log]</a>
+					<a href="{{ href $.Page.Path $p.log_url }}" class="text-tiny" target="_blank">[log]</a>
 					{{ end }}
 				</div>
 			</div>
@@ -135,7 +130,7 @@
 				<span>global share (commits)</span>
 				<div class="flex-center">
 					{{ if gt $.Site.Data.site.total_commits 0 }}
-					<span class="text-meta mr-5">{{ printf "%.2f%%" .commit_share }}</span>
+					<span class="text-meta">{{ printf "%.2f%%" .commit_share }}</span>
 					{{ end }}
 					<strong>{{ len $p.commits }}</strong>
 				</div>
@@ -144,7 +139,7 @@
 				<span>global share (lines)</span>
 				<div class="flex-center">
 					{{ if gt $.Site.Data.site.total_recipe_lines 0 }}
-					<span class="text-meta mr-5">{{ printf "%.2f%%" .line_share }}</span>
+					<span class="text-meta">{{ printf "%.2f%%" .line_share }}</span>
 					{{ end }}
 					<strong>{{ $p.recipe_lines }}</strong>
 				</div>
@@ -163,7 +158,7 @@
 		{{ end }}{{ end }}
 
 		{{ if .commits }}
-		<div class="section-header mt-30">recent changes</div>
+		<div class="section-header">recent changes</div>
 		<div class="commit-log">
 			{{ range $i, $c := .commits }}
 			{{ if lt $i 3 }}

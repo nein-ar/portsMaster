@@ -1,0 +1,30 @@
+<div id="results" class="results" data-index="{{ href .Page.Path "/ports.json" }}" hidden>
+	<div class="result-stats">
+		Found <strong id="resultCount">0</strong> ports matching query: <code id="queryDisplay"></code>
+		(search took <span id="searchTime">0</span>ms)
+	</div>
+	<table>
+		<thead>
+			<tr>
+				<th>Port</th>
+				<th>Version</th>
+				<th>Category</th>
+				<th>Description</th>
+			</tr>
+		</thead>
+		<tbody id="resultsBody"></tbody>
+	</table>
+	<template id="result">
+		<tr>
+			<td>
+				<div class="flex-center">
+					<span class="status-dot"></span>
+					<a class="port-name"></a>
+				</div>
+			</td>
+			<td class="version"></td>
+			<td><a class="category-link"></a></td>
+			<td class="port-summary"></td>
+		</tr>
+	</template>
+</div>

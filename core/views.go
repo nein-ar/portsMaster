@@ -101,6 +101,7 @@ type PortView struct {
 	LogURL         string        `json:"log_url,omitempty"`
 	Facts          []model.Fact  `json:"facts,omitempty"`
 	RequiredBy     []string      `json:"required_by,omitempty"` // keys
+	IsNew          bool          `json:"is_new"`
 	CommitShare    float64       `json:"commit_share"`
 	LineShare      float64       `json:"line_share"`
 }
@@ -298,6 +299,7 @@ func buildPortView(p *model.Port, st *stats.Stats) *PortView {
 		Packages:       []PackageView{},
 		Commits:        []CommitView{},
 		Files:          []FileView{},
+		IsNew:          st.NewKeys[p.Key()],
 	}
 	if st.Commits > 0 {
 		v.CommitShare = float64(len(p.History)) / float64(st.Commits) * 100

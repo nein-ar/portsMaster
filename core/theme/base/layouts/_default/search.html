@@ -56,23 +56,7 @@
 	</div>
 </form>
 
-<div id="results" class="results display-none">
-	<div class="result-stats">
-		Found <strong id="resultCount">0</strong> ports matching query: <code id="queryDisplay"></code>
-		(search took <span id="searchTime">0</span>ms)
-	</div>
-	<table id="resultsTable">
-		<thead>
-			<tr>
-				<th>Port</th>
-				<th>Version</th>
-				<th>Category</th>
-				<th>Description</th>
-			</tr>
-		</thead>
-		<tbody id="resultsBody"></tbody>
-	</table>
-</div>
+{{ template "partials/results.html" . }}
 
 <div class="section-header">Filter Syntax Reference</div>
 

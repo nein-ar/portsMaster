@@ -21,14 +21,13 @@ func Distro() *core.Distro {
 		Packages: packages,
 		// the site has always listed merged branches last
 		History:  history.MainLineFirst,
-		Defaults: func(c *config.Config) { c.Theme = shrubSkin },
+		Defaults: func(c *config.Config) { c.Theme, c.Feed = shrubSkin, true },
 		Params: func(c *config.Config) map[string]any {
 			skin := shrubSkin
 			if c.Theme == xplshnSkin {
 				skin = xplshnSkin
 			}
-			// the skins have always linked a feed
-			return map[string]any{"default_theme": skin, "quick_links_skin": xplshnSkin, "feed": true}
+			return map[string]any{"default_theme": skin}
 		},
 		// names remembered from before the themes were split
 		ThemeName: func(name string) string {

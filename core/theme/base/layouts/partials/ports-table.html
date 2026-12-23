@@ -1,0 +1,32 @@
+{{ $root := .root }}
+{{ $ports := $root.Site.Data.ports }}
+<table{{ with .class }} class="{{ . }}"{{ end }}>
+	<thead>
+		<tr>
+			{{ range .titles }}<th>{{ . }}</th>{{ end }}
+		</tr>
+	</thead>
+	<tbody>
+		{{ range $key := .keys }}
+		{{ with index $ports.by_key $key }}
+		<tr>
+			<td>
+				<div class="flex-center">
+					{{ template "partials/ci-status.html" . }}
+					<a href="{{ href $root.Page.Path (printf "/ports/%s/%s/index.html" .category .name) }}" class="port-name">{{ .name }}</a>
+					{{ template "partials/port-badges.html" . }}
+				</div>
+			</td>
+			<td class="version">{{ .version }}</td>
+			{{ if $.category }}<td><a href="{{ href $root.Page.Path (printf "/categories/%s/index.html" .category) }}" class="category-link">/{{ .category }}</a></td>{{ end }}
+			<td class="port-summary">{{ .description }}</td>
+			{{ if not .last_commit }}<td>-</td>
+			{{ else if not $.ago }}<td>{{ formatTime .last_commit.date }}</td>
+			{{ else if within .last_commit.date "24h" }}<td class="updated-recent">{{ timeAgo .last_commit.date }}</td>
+			{{ else }}<td>{{ timeAgo .last_commit.date }}</td>
+			{{ end }}
+		</tr>
+		{{ end }}
+		{{ end }}
+	</tbody>
+</table>

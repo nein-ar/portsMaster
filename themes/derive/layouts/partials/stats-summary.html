@@ -40,7 +40,7 @@
 			</tr>
 			<tr>
 				<td><a href="{{ href .Page.Path "/search/index.html?q=is:unmaintained" }}">unmaintained</a></td>
-				<td class="text-right status-unmaintained opacity-1">{{ $s.unmaintained_count }}</td>
+				<td class="text-right status-unmaintained">{{ $s.unmaintained_count }}</td>
 				<td class="text-right">{{ if gt $s.total_ports 0 }}{{ printf "%.1f%%" (percent $s.unmaintained_count $s.total_ports) }}{{ else }}-{{ end }}</td>
 			</tr>
 			<tr>
