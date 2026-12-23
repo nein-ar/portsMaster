@@ -42,6 +42,11 @@ type Config struct {
 	AssetsDir string `toml:"assets_dir"`
 	CIStatus  string `toml:"ci_status"`
 
+	// Targets are the columns of the build matrix, none for no matrix
+	Targets []string `toml:"targets"`
+	// BuildReference is the port other build times are given relative to
+	BuildReference string `toml:"build_reference"`
+
 	// Static site generator
 	Theme      string `toml:"theme"`
 	ThemesDir  string `toml:"themes_dir"`
@@ -81,7 +86,7 @@ func New() *Config {
 		PortsPath:   "ports",
 		AssetsDir:   "assets",
 		Theme:       "base",
-		ExtraJS:     []string{"assets/search.js", "assets/commits.js"},
+		ExtraJS:     []string{"assets/search.js", "assets/commits.js", "assets/builds.js"},
 		ThemesDir:   "themes",
 		LayoutsDir:  "layouts",
 		ContentDir:  "content",

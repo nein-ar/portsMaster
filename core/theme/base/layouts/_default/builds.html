@@ -1,0 +1,66 @@
+{{ $site := .Site.Data.site }}{{ $b := $site.builds }}{{ $ports := .Site.Data.ports }}
+<div class="breadcrumb">
+	<a href="{{ href .Page.Path "/index.html" }}">home</a> / build matrix
+</div>
+
+<div class="section-header">build matrix</div>
+
+<div class="matrix-summary">
+	{{ range $b.targets }}
+	<div class="stat-box">
+		<span class="stat-label">{{ .target }}</span>
+		<span class="stat-value">{{ .built }}/{{ $site.total_ports }}</span>
+		<div class="dist-bar-bg"><div class="dist-bar-fill" style="width: {{ .percent }}%"></div></div>
+		<span class="text-meta">{{ .percent }}% built{{ if .failed }}, {{ .failed }} failed{{ end }}{{ if .stale }}, {{ .stale }} from an older recipe{{ end }}</span>
+	</div>
+	{{ end }}
+</div>
+
+<div class="filter-bar" hidden>
+	<input type="text" id="matrix-name" placeholder="port name"/>
+	<select id="matrix-state">
+		<option value="">any state</option>
+		<option value="built">built</option>
+		<option value="stale">built from an older recipe</option>
+		{{ if not $b.success_only }}<option value="failed">failed</option>{{ end }}
+		<option value="none">not built</option>
+	</select>
+	<select id="matrix-target">
+		<option value="">on any target</option>
+		{{ range $i, $t := $b.targets }}<option value="{{ $i }}">{{ $t.target }}</option>{{ end }}
+	</select>
+	<select id="matrix-order">
+		<option value="name">by name</option>
+		<option value="time">longest build first</option>
+		<option value="size">largest first</option>
+	</select>
+	<span class="text-meta" id="matrix-count"></span>
+</div>
+
+<table class="matrix">
+	<thead>
+		<tr>
+			<th>port</th>
+			<th>version</th>
+			{{ range $b.targets }}<th>{{ .target }}</th>{{ end }}
+			<th class="text-right">installed</th>
+		</tr>
+	</thead>
+	<tbody>
+		{{ range $ports.list }}
+		{{ $p := index $ports.by_key . }}
+		{{ $first := index $p.targets 0 }}
+		<tr data-name="{{ $p.name }}" data-time="{{ default 0 $first.seconds }}" data-size="{{ default 0 $first.installed_size }}">
+			<td><a href="{{ href $.Page.Path (printf "/ports/%s/index.html" $p.key) }}" class="port-name">{{ $p.name }}</a></td>
+			<td class="version">{{ $p.version }}</td>
+			{{ range $p.targets }}
+			<td class="cell {{ .state }}{{ if .stale }} stale{{ end }}" data-state="{{ .state }}{{ if .stale }} stale{{ end }}"{{ if .version }} title="built {{ .version }}"{{ end }}>
+				{{ if eq .state "none" }}-{{ else if .seconds }}{{ formatDuration .seconds }}{{ else }}{{ .state }}{{ end }}
+			</td>
+			{{ end }}
+			<td class="text-right">{{ if $first.installed_size }}{{ formatBytes $first.installed_size }}{{ else }}-{{ end }}</td>
+		</tr>
+		{{ end }}
+	</tbody>
+</table>
+{{ template "partials/build-note.html" . }}

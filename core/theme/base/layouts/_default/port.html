@@ -104,7 +104,9 @@
 	</div>
 
 	<div class="ci-section">
-		{{ if gt $.Site.Data.site.build.total 0 }}<div class="section-header">ci &amp; build status</div>
+		{{ if .targets }}
+		{{ template "partials/port-targets.html" (dict "port" . "site" $.Site "page" $.Page) }}
+		{{ else }}{{ if gt $.Site.Data.site.build.total 0 }}<div class="section-header">ci &amp; build status</div>
 		{{ if .ci }}
 		<div class="ci-data-box">
 			<div class="stat-row">
@@ -155,7 +157,7 @@
 		</div>
 		{{ else }}
 		<p class="text-meta">no ci data available for this port.</p>
-		{{ end }}{{ end }}
+		{{ end }}{{ end }}{{ end }}
 
 		{{ if .commits }}
 		<div class="section-header">recent changes</div>

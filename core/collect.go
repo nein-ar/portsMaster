@@ -69,7 +69,9 @@ func addBuilds(d *Distro, status, dir string, ports []*model.Port) error {
 		return fmt.Errorf("%s: %w", status, err)
 	}
 	for _, p := range ports {
-		p.Build = builds[p.Key()]
+		if p.Builds = builds[p.Key()]; p.Builds == nil {
+			p.Builds = builds[p.Name]
+		}
 	}
 	return nil
 }
@@ -88,8 +90,8 @@ func updated(ports []*model.Port) time.Time {
 		if c := p.LastCommit(); c != nil {
 			later(c.Date)
 		}
-		if p.Build != nil {
-			later(p.Build.Started)
+		for _, b := range p.Builds {
+			later(b.Started)
 		}
 		if stat, err := os.Stat(p.Dir); err == nil {
 			later(stat.ModTime())
@@ -106,12 +108,12 @@ func readLogs(cfg *config.Config, ports []*model.Port, objects *cache.Objects) {
 	)
 	free := make(chan struct{}, logWorkers)
 	for _, p := range ports {
-		if p.Build == nil || p.Build.Log == "" {
+		if p.Build() == nil || p.Build().Log == "" {
 			continue
 		}
 		root := cfg.Metadata.LogsPath
-		if root != "" && !fetch.IsRemote(p.Build.Log) && !filepath.IsAbs(p.Build.Log) {
-			p.Build.Log = strings.TrimRight(root, "/") + "/" + p.Build.Log
+		if b := p.Build(); root != "" && !fetch.IsRemote(b.Log) && !filepath.IsAbs(b.Log) {
+			b.Log = strings.TrimRight(root, "/") + "/" + b.Log
 		}
 		free <- struct{}{}
 		wg.Add(1)
@@ -132,7 +134,7 @@ func readLogs(cfg *config.Config, ports []*model.Port, objects *cache.Objects) {
 
 // readLog keeps the log of one build, which does not change after it
 func readLog(p *model.Port, objects *cache.Objects) error {
-	b := p.Build
+	b := p.Build()
 	key := "log:" + p.Key()
 	stamp := strconv.FormatInt(unix(b.Started), 10)
 	var text string

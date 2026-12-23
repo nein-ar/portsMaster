@@ -14,7 +14,7 @@ func TestViews(t *testing.T) {
 	info := model.File{Name: "info", Content: []byte("x")}
 	a := &model.Port{Name: "a", Category: "z", Summary: "first", RecipeLines: 3, Files: []model.File{info}, History: []*model.Commit{commit}}
 	b := &model.Port{Name: "b", Category: "z", Summary: "second", RecipeLines: 1, Files: []model.File{info},
-		Build: &model.Build{Status: model.Failed, LogText: []byte("no")}}
+		Builds: []*model.Build{{Status: model.Failed, LogText: []byte("no")}}}
 	tree := &model.Tree{
 		Categories: []*model.Category{{Name: "z", Ports: []*model.Port{a, b}}},
 		Ports:      []*model.Port{a, b},
@@ -45,5 +45,14 @@ func TestViews(t *testing.T) {
 	}
 	if got := shownFiles(b); got["ci_log.txt"] != "no" || got["info"] != "x" {
 		t.Fatalf("files: %v", got)
+	}
+}
+
+func TestStale(t *testing.T) {
+	pinned := &model.Port{Version: "git:27282b6f", Release: "2"}
+	for built, want := range map[string]bool{"git-2": false, "git:27282b6f-2": false, "git-1": true, "git:aaaa-2": true, "": false} {
+		if got := pinned.Stale(&model.Build{Version: built}); got != want {
+			t.Fatalf("stale %q: %v", built, got)
+		}
 	}
 }

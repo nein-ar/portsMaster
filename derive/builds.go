@@ -20,12 +20,12 @@ type status struct {
 	DepsInstalledSize int64  `json:"deps_installed_size"`
 }
 
-func builds(data []byte) (map[string]*model.Build, error) {
+func builds(data []byte) (map[string][]*model.Build, error) {
 	var all map[string]*status
 	if err := json.Unmarshal(data, &all); err != nil {
 		return nil, err
 	}
-	out := make(map[string]*model.Build, len(all))
+	out := make(map[string][]*model.Build, len(all))
 	for key, s := range all {
 		if s == nil {
 			continue
@@ -39,7 +39,7 @@ func builds(data []byte) (map[string]*model.Build, error) {
 		if s.BuildStarted > 0 {
 			b.Started = time.Unix(s.BuildStarted, 0)
 		}
-		out[key] = b
+		out[key] = []*model.Build{b}
 	}
 	return out, nil
 }

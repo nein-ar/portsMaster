@@ -20,6 +20,8 @@
 	const states = {
 		broken: p => p.br || p.st === "failed",
 		unmaintained: p => p.un,
+		built: p => p.st === "success",
+		unbuilt: p => !p.st,
 		new: since(30),
 		updated: since(7),
 	};
@@ -138,7 +140,9 @@
 		.then(data => {
 			ports = data;
 			const given = new URLSearchParams(location.search);
-			input.value = given.get("query") || given.get("q") || "";
+			// a form may ask for a state apart from the words, it becomes a term
+			const is = given.get("is");
+			input.value = [given.get("query") || given.get("q"), is && `is:${is}`].filter(Boolean).join(" and ");
 			category.value = given.get("cat") || "";
 			search();
 

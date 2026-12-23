@@ -14,8 +14,11 @@ import (
 // Distro is what sets one port tree apart. Only Reader is required.
 type Distro struct {
 	Reader scan.Reader
-	// Builds decodes the build status file named by ci_status, by port key
-	Builds func(data []byte) (map[string]*model.Build, error)
+	// Builds decodes the build status file named by ci_status, by port key or name
+	Builds func(data []byte) (map[string][]*model.Build, error)
+	// SuccessOnly says that file records what was built and never what failed,
+	// so no rate of success can be told from it
+	SuccessOnly bool
 	// Packages adds the built packages found below root to their ports
 	Packages func(root string, ports []*model.Port) error
 	// Themes the program carries, by name, besides the base theme

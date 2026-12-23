@@ -1,0 +1,15 @@
+<div class="section-header">build</div>
+<div class="targets">
+	{{ range .port.targets }}
+	<div class="target {{ .state }}{{ if .stale }} stale{{ end }}">
+		<span class="stat-label">{{ .target }}</span>
+		<strong>{{ if eq .state "none" }}not built{{ else if .stale }}built {{ .version }}{{ else }}{{ .state }}{{ end }}</strong>
+		{{ if .seconds }}<span>{{ formatDuration .seconds }} on {{ .machine }}</span>{{ end }}
+		{{ if and .relative (ne $.port.name $.site.Data.site.builds.reference) }}<span>{{ .relative }}% of {{ $.site.Data.site.builds.reference }}</span>{{ end }}
+		{{ if .installed_size }}<span class="text-meta">installs {{ formatBytes .installed_size }} in {{ plural .files "file" }}</span>{{ end }}
+	</div>
+	{{ end }}
+</div>
+{{ if .port.log_url }}<p><a href="{{ href .page.Path .port.log_url }}" class="text-tiny">build log</a></p>{{ end }}
+{{ $timed := false }}{{ range .port.targets }}{{ if .seconds }}{{ $timed = true }}{{ end }}{{ end }}
+{{ if $timed }}{{ template "partials/build-note.html" (dict "Site" .site) }}{{ end }}

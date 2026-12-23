@@ -35,6 +35,7 @@ type SiteView struct {
 	TopRecipes        []PortRef         `json:"top_recipes"`
 	TopSizes          []PortRef         `json:"top_sizes"`
 	Recent            []string          `json:"recent"`
+	Builds            BuildsView        `json:"builds"`
 }
 
 type BuildView struct {
@@ -66,6 +67,7 @@ type ContributorView struct {
 }
 
 type PortRef struct {
+	Seconds     int64   `json:"seconds,omitempty"`
 	Key         string  `json:"key"`
 	Name        string  `json:"name"`
 	Category    string  `json:"category"`
@@ -95,6 +97,7 @@ type PortView struct {
 	Packages       []PackageView `json:"packages"`
 	Commits        []CommitView  `json:"commits"`
 	LastCommit     *CommitView   `json:"last_commit,omitempty"`
+	Targets        []TargetView  `json:"targets,omitempty"`
 	CI             *CIView       `json:"ci,omitempty"`
 	Files          []FileView    `json:"files"`
 	HasLog         bool          `json:"has_log"`
@@ -239,8 +242,8 @@ func portRef(p *model.Port, totalLines int) PortRef {
 	if totalLines > 0 {
 		ref.LinePercent = float64(p.RecipeLines) / float64(totalLines) * 100
 	}
-	if p.Build != nil {
-		ref.Size = p.Build.Size
+	if b := p.Build(); b != nil {
+		ref.Size = b.Size
 	}
 	return ref
 }
@@ -320,7 +323,7 @@ func buildPortView(p *model.Port, st *stats.Stats) *PortView {
 		last.AddedFiles, last.ModifiedFiles, last.DeletedFiles, last.IsMerge = nil, nil, nil, false
 		v.LastCommit = &last
 	}
-	if b := p.Build; b != nil {
+	if b := p.Build(); b != nil {
 		v.CI = &CIView{
 			Status: string(b.Status), BuildLog: b.Log, BuildDuration: seconds(b.Duration),
 			BuildStarted: unix(b.Started), Size: b.Size, BuilderInfo: b.Builder,
@@ -338,7 +341,7 @@ func buildPortView(p *model.Port, st *stats.Stats) *PortView {
 		}
 		v.Files = append(v.Files, view)
 	}
-	if p.Build != nil && p.Build.LogText != nil {
+	if p.Build() != nil && p.Build().LogText != nil {
 		v.LogURL = viewerURL(p, logName)
 	}
 	return v
@@ -376,8 +379,8 @@ func shownFiles(p *model.Port) map[string]string {
 		}
 		files[f.Name] = "data:image/" + kind + ";base64," + base64.StdEncoding.EncodeToString(f.Content)
 	}
-	if p.Build != nil && p.Build.LogText != nil {
-		files[logName] = string(p.Build.LogText)
+	if p.Build() != nil && p.Build().LogText != nil {
+		files[logName] = string(p.Build().LogText)
 	}
 	return files
 }

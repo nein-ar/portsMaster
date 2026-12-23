@@ -25,9 +25,9 @@
 			<span class="stat-value">{{ $s.total_commits }}</span>
 		</div>
 		<div class="stat-box">
-			<span class="stat-label">Build Success</span>
+			<span class="stat-label">{{ if $s.builds.success_only }}Ports Built{{ else }}Build Success{{ end }}</span>
 			<div class="stat-value-container">
-				{{ if gt $s.build.total 0 }}<span class="stat-value status-ok">{{ printf "%.1f%%" (percent $s.build.success $s.build.total) }}</span>{{ else }}<span class="stat-value">-</span>{{ end }}
+				{{ if $s.builds.success_only }}<span class="stat-value">{{ $s.build.success }}</span>{{ else if gt $s.build.total 0 }}<span class="stat-value status-ok">{{ printf "%.1f%%" (percent $s.build.success $s.build.total) }}</span>{{ else }}<span class="stat-value">-</span>{{ end }}
 			</div>
 		</div>
 		<a href="{{ href .Page.Path "/search/index.html?q=is:broken" }}" class="stat-box">

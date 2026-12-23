@@ -52,8 +52,11 @@ const (
 	Failed    Status = "failed"
 )
 
-// Build is the latest result of building a port
+// Build is the latest result of building a port for one target
 type Build struct {
+	Target   string        `json:"target,omitempty"`  // "" when the source knows of one only
+	Version  string        `json:"version,omitempty"` // of what was built, "" when the source does not say
+	Files    int           `json:"files,omitempty"`   // how many it installs
 	Status   Status        `json:"status"`
 	Log      string        `json:"log"` // where the log is, a path or URL
 	LogText  []byte        `json:"-"`
@@ -99,7 +102,7 @@ type Port struct {
 	Hash string `json:"hash"` // of the recipe directory
 
 	History  []*Commit `json:"-"` // newest first
-	Build    *Build    `json:"-"`
+	Builds   []*Build  `json:"-"` // one a target, the first says how the port does
 	Packages []Package `json:"-"`
 }
 
@@ -108,9 +111,38 @@ func (p *Port) Key() string { return Key(p.Category, p.Name) }
 
 func Key(category, name string) string { return category + "/" + name }
 
+// Build is the build that speaks for the port, or nil
+func (p *Port) Build() *Build {
+	if len(p.Builds) == 0 {
+		return nil
+	}
+	return p.Builds[0]
+}
+
+// BuildFor is the build for target, or nil
+func (p *Port) BuildFor(target string) *Build {
+	for _, b := range p.Builds {
+		if b.Target == target {
+			return b
+		}
+	}
+	return nil
+}
+
+// Stale reports a build of another version than the recipe now names. A build
+// of a pinned git recipe may say only that it is git, then the release decides
+func (p *Port) Stale(b *Build) bool {
+	version := p.Version
+	if !strings.Contains(b.Version, ":") {
+		version, _, _ = strings.Cut(version, ":")
+	}
+	return b.Version != "" && b.Version != version+"-"+p.Release
+}
+
 // Failing reports a port that is marked broken or failed its last build
 func (p *Port) Failing() bool {
-	return p.Broken || (p.Build != nil && p.Build.Status == Failed)
+	b := p.Build()
+	return p.Broken || (b != nil && b.Status == Failed)
 }
 
 // LastCommit is the newest commit that touched the port, or nil

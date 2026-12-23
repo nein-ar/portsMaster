@@ -25,7 +25,9 @@ type outputs struct {
 
 // generator materialises the Djot content tree and its data files
 type generator struct {
-	cfg     *config.Config
+	cfg *config.Config
+	// successOnly is the distribution's, see Distro
+	successOnly bool
 	content *writer
 	data    *writer
 }
@@ -49,8 +51,8 @@ func (g *generator) generate(t *model.Tree, st *stats.Stats) (outputs, error) {
 		commits = append(commits, commitView(c))
 	}
 	for name, value := range map[string]any{
-		"site.json":    buildSiteView(t, st),
-		"ports.json":   buildPortsView(t, st),
+		"site.json":    g.siteView(t, st),
+		"ports.json":   g.portsView(t, st),
 		"commits.json": commits,
 	} {
 		if err := g.writeJSON(name, value); err != nil {
@@ -64,6 +66,9 @@ func (g *generator) generate(t *model.Tree, st *stats.Stats) (outputs, error) {
 		"commits.djot":    pageSource("Recent commits", "commits", nil),
 		"stats.djot":      pageSource("Statistics", "stats", nil),
 		"search.djot":     pageSource("Search", "search", nil),
+	}
+	if len(g.cfg.Targets) > 0 {
+		pages["builds.djot"] = pageSource("Build matrix", "builds", nil)
 	}
 	for _, c := range t.Categories {
 		pages[path.Join("categories", c.Name+".djot")] =
@@ -189,8 +194,8 @@ func buildSearchIndex(ports []*model.Port) []searchEntry {
 		if c := p.LastCommit(); c != nil {
 			e.Dt = c.Date.Unix()
 		}
-		if p.Build != nil {
-			e.St = string(p.Build.Status)
+		if b := p.Build(); b != nil {
+			e.St = string(b.Status)
 		}
 		out = append(out, e)
 	}

@@ -2,7 +2,7 @@
 	<h3>Quick Links</h3>
 	<a href="{{ href .Page.Path "/search/index.html?q=is:new" }}">New Ports (last 30 days)</a>
 	<a href="{{ href .Page.Path "/search/index.html?q=is:updated" }}">Recently Updated</a>
-	{{ if gt .Site.Data.site.build.total 0 }}<a href="{{ href .Page.Path "/search/index.html?q=is:broken" }}">Build Failures</a>{{ end }}
+	{{ if and (gt .Site.Data.site.build.total 0) (not .Site.Data.site.builds.success_only) }}<a href="{{ href .Page.Path "/search/index.html?q=is:broken" }}">Build Failures</a>{{ end }}
 	<a href="{{ href .Page.Path "/search/index.html?q=is:unmaintained" }}">Unmaintained</a>
 	{{ if .Site.Params.feed }}<a href="{{ href .Page.Path "/feed.xml" }}">RSS Feed</a>{{ end }}
 </div>

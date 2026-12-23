@@ -83,7 +83,7 @@ func Of(t *model.Tree, now time.Time) *Stats {
 				s.Licenses[strings.TrimSpace(l)]++
 			}
 		}
-		if b := p.Build; b != nil {
+		if b := p.Build(); b != nil {
 			s.Build.Total++
 			if b.Status == model.Succeeded {
 				s.Build.Success++
@@ -119,9 +119,9 @@ func Of(t *model.Tree, now time.Time) *Stats {
 	s.Longest = s.Longest[:min(topPorts, len(s.Longest))]
 
 	sized := slices.DeleteFunc(slices.Clone(t.Ports), func(p *model.Port) bool {
-		return p.Build == nil || p.Build.Size <= 0
+		return p.Build() == nil || p.Build().Size <= 0
 	})
-	s.Largest = top(sized, func(p *model.Port) int64 { return p.Build.Size })
+	s.Largest = top(sized, func(p *model.Port) int64 { return p.Build().Size })
 	s.Largest = s.Largest[:min(topPorts, len(s.Largest))]
 
 	s.Recent = slices.Clone(t.Ports)

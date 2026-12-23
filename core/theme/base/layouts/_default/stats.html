@@ -58,9 +58,30 @@
 				</tbody>
 			</table>
 
+			{{ if $s.builds.targets }}
+			<div class="section-header">longest builds</div>
+			<table>
+				<thead>
+					<tr>
+						<th>port</th>
+						<th class="text-right">time</th>
+					</tr>
+				</thead>
+				<tbody>
+					{{ range $s.builds.slowest }}
+					<tr>
+						<td><a href="{{ href $.Page.Path (printf "/ports/%s/index.html" .key) }}">{{ .name }}</a></td>
+						<td class="text-right">{{ formatDuration .seconds }}</td>
+					</tr>
+					{{ end }}
+				</tbody>
+			</table>
+			{{ end }}
+
 			<div class="section-header">build statistics</div>
 			<table>
 				<tbody>
+					{{ if not $s.builds.success_only }}
 					<tr>
 						<td>successful builds</td>
 						<td class="text-right">
@@ -75,8 +96,9 @@
 							<strong class="status-broken">{{ $s.build.failed }}</strong>
 						</td>
 					</tr>
+					{{ end }}
 					<tr>
-						<td>total builds attempted</td>
+						<td>{{ if $s.builds.success_only }}ports built{{ else }}total builds attempted{{ end }}</td>
 						<td class="text-right">
 							{{ if gt $s.total_ports 0 }}<span class="text-meta">{{ printf "%.1f%%" (percent $s.build.total $s.total_ports) }}</span>{{ end }}
 							<strong>{{ $s.build.total }}</strong>

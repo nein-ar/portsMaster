@@ -70,6 +70,7 @@ func (e *Engine) Load(ctx context.Context) (*ssg.Site, error) {
 	if err != nil {
 		return nil, fmt.Errorf("source generation: %w", err)
 	}
+	gen.successOnly = e.distro.SuccessOnly
 	out, err := gen.generate(tree, stats.Of(tree, time.Now()))
 	if err != nil {
 		return nil, fmt.Errorf("source generation: %w", err)
