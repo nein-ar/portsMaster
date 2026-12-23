@@ -1,6 +1,6 @@
 # portsMaster
 
-Reads an `spc` port tree and writes a static site.
+Reads a port tree and writes a static site.
 
 `portsMaster` turns ports, git history, CI data and package files into a content
 tree of `.djot` files and JSON data files. It then hands that tree to the `ssg`
@@ -8,6 +8,23 @@ package in [`dejot`](https://github.com/nein-ar/dejot).
 
 The split keeps each side small. The site generator only sees pages and data.
 The port collector only sees ports and git.
+
+## Modules
+
+| Path | Module | What it holds |
+| --- | --- | --- |
+| `core/` | `github.com/nein-ar/portsMaster/core` | the engine and the base theme, for any port tree |
+| `.` | `github.com/nein-ar/portsMaster` | the Derive Linux site: `derive/` and `themes/` |
+
+A distribution gives `core` a `Distro`: a `scan.Reader` for its recipe format,
+and optionally a decoder of its build status, a lister of its packages and its
+themes. `core.Main(distro)` is then the whole command.
+
+```go
+func main() {
+	core.Main(&core.Distro{Reader: myRecipes{}, Themes: myThemes})
+}
+```
 
 ## Build
 
@@ -47,9 +64,14 @@ Pressing `C` switches to the other design, updates the text, and stores the
 choice in `localStorage`. A visitor without JavaScript sees the theme from the
 config or the last `--theme` flag. The switcher stays hidden.
 
-The shared markup lives in `themes/base/`. `themes/shrub/` and
-`themes/xplshn/` only declare the default design. The skins are in
-`themes/base/static/assets/shrub/` and `themes/base/static/assets/xplshn/`.
+The shared markup lives in `core/theme/base/`, which the program carries.
+`themes/derive/` extends it with what is Derive's own: the two skins, the
+masthead and links, the footer line and the pages that differ between the skins.
+`themes/shrub/` and `themes/xplshn/` extend `derive` and only name the design.
+
+A theme changes a part of the base by having a partial of the same name:
+`styles`, `scripts`, `top-bar`, `site-mark`, `footer-note` or
+`stats-overview`.
 
 ## Sources and outputs
 
@@ -80,18 +102,21 @@ work.
 
 ## Port formats
 
-The parser reads the existing `spc` files under
+A tree is `<category>/<name>/` directories. Every regular file of a recipe
+directory gets a page in the file viewer. The Derive reader takes the `spc`
+files under
 `ports/<category>/<name>/`:
 
 - `info`: `name`, `version`, `release`, `description`, `license`, `upstream`,
   `maintainer`, `provides`
 - `deps`: `.` build, `>` run, `/` link, a bare name link
 - `ndmake.sh`: counted for recipe complexity
-- the generator embeds every regular file in a file viewer page
 - a `BROKEN` marker marks the port broken
 
-CI, packages and git history are optional. A missing source does not fail the
-build. The theme renders what it has.
+Build status, packages and git history are optional. A missing source is warned
+about and does not fail the build. The theme renders what it has. The tree may
+be a repository or a directory of one; in that case only the commits that touch
+it count.
 
 ## Templates
 
