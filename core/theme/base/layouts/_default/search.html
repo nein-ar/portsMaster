@@ -8,17 +8,6 @@
 	<div class="search-row">
 		<label for="query">Search Query</label>
 		<input type="text" id="query" name="query" placeholder="enter search terms or filter expression..."/>
-		<div class="search-examples">
-			<code>curl</code> - simple text search<br/>
-			<code>name:git AND category:devel</code> - logical operators<br/>
-			<code>provides:/usr/bin/vim</code> - file path search<br/>
-			<code>depends:libressl OR depends:openssl</code> - dependency search<br/>
-			<code>NOT category:devel</code> - negation<br/>
-			<code>is:broken</code> - find build failures<br/>
-			<code>is:new</code> - updated in last 30 days<br/>
-			<code>since:7d</code> - updated in last 7 days<br/>
-			<code>description:"web server"</code> - exact phrase match
-		</div>
 	</div>
 
 	<div class="filter-group">
@@ -77,6 +66,8 @@
 		<tr><td><code>AND</code></td><td>Logical AND operator</td><td><code>name:lib AND category:system</code></td></tr>
 		<tr><td><code>OR</code></td><td>Logical OR operator</td><td><code>category:audio OR category:video</code></td></tr>
 		<tr><td><code>NOT</code></td><td>Logical NOT operator</td><td><code>NOT license:GPL</code></td></tr>
+		<tr><td><code>is:STATE</code></td><td>broken, unmaintained, built, unbuilt, new in 30 days or updated in 7</td><td><code>is:broken</code></td></tr>
+		<tr><td><code>since:AGE</code></td><td>Updated in the last days, weeks (w) or months (m)</td><td><code>since:7d</code></td></tr>
 		<tr><td><code>"phrase"</code></td><td>Exact phrase match</td><td><code>description:"text editor"</code></td></tr>
 	</tbody>
 </table>
