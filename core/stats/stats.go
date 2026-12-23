@@ -24,7 +24,6 @@ const (
 type Stats struct {
 	Ports, Broken, Unmaintained, Updated, New int
 
-	NewKeys      map[string]bool // the new ports, by key
 	Commits      int
 	RecipeLines  int
 	TopLineShare float64 // percent of all lines in the longest recipes
@@ -52,7 +51,7 @@ type Day struct {
 
 // Of counts the tree as seen at now
 func Of(t *model.Tree, now time.Time) *Stats {
-	s := &Stats{Ports: len(t.Ports), NewKeys: make(map[string]bool), Licenses: make(map[string]int)}
+	s := &Stats{Ports: len(t.Ports), Licenses: make(map[string]int)}
 	commits := make(map[string]int)
 	updates := make(map[string]int)
 	builds := make(map[string]int)
@@ -78,7 +77,6 @@ func Of(t *model.Tree, now time.Time) *Stats {
 		}
 		if n := len(p.History); n > 0 && p.History[n-1].Date.After(month) {
 			s.New++
-			s.NewKeys[p.Key()] = true
 		}
 		if p.License != "" {
 			for _, l := range strings.Split(p.License, ",") {
