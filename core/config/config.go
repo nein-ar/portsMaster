@@ -63,6 +63,9 @@ type Config struct {
 	Watch     bool   `toml:"watch"`
 	Serve     bool   `toml:"serve"`
 
+	// Feed writes feed.xml, an RSS feed of the recent commits
+	Feed bool `toml:"feed"`
+
 	ExtraCSS []string `toml:"extra_css"`
 	ExtraJS  []string `toml:"extra_js"`
 	Fortunes string   `toml:"fortunes"`

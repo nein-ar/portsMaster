@@ -6,6 +6,7 @@ import (
 	"io/fs"
 
 	"github.com/nein-ar/portsMaster/core/config"
+	"github.com/nein-ar/portsMaster/core/history"
 	"github.com/nein-ar/portsMaster/core/model"
 	"github.com/nein-ar/portsMaster/core/scan"
 )
@@ -23,6 +24,8 @@ type Distro struct {
 	Defaults func(*config.Config)
 	// Params are theme parameters only this distribution has
 	Params func(*config.Config) map[string]any
+	// History is the order commits of merged branches are listed in
+	History history.Order
 	// ThemeName maps a theme name the user remembered to one that exists
 	ThemeName func(string) string
 }

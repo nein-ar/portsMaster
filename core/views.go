@@ -99,6 +99,8 @@ type PortView struct {
 	Files          []FileView    `json:"files"`
 	HasLog         bool          `json:"has_log"`
 	LogURL         string        `json:"log_url,omitempty"`
+	Facts          []model.Fact  `json:"facts,omitempty"`
+	RequiredBy     []string      `json:"required_by,omitempty"` // keys
 	CommitShare    float64       `json:"commit_share"`
 	LineShare      float64       `json:"line_share"`
 }
@@ -106,6 +108,8 @@ type PortView struct {
 type DepView struct {
 	Name string `json:"name"`
 	Type string `json:"type"`
+	What string `json:"what,omitempty"`
+	Use  string `json:"use,omitempty"`
 }
 
 type PackageView struct {
@@ -257,6 +261,18 @@ func buildPortsView(t *model.Tree, st *stats.Stats) *PortsView {
 		}
 	}
 	slices.Sort(v.List)
+	// the list is in order, so are the dependents
+	for _, key := range v.List {
+		for _, d := range v.ByKey[key].Deps {
+			needed, ok := v.ByName[d.Name]
+			if !ok || needed == key {
+				continue
+			}
+			if by := v.ByKey[needed]; !slices.Contains(by.RequiredBy, key) {
+				by.RequiredBy = append(by.RequiredBy, key)
+			}
+		}
+	}
 	return v
 }
 
@@ -290,8 +306,9 @@ func buildPortView(p *model.Port, st *stats.Stats) *PortView {
 		v.LineShare = float64(p.RecipeLines) / float64(st.RecipeLines) * 100
 	}
 	for _, d := range p.Deps {
-		v.Deps = append(v.Deps, DepView{Name: d.Name, Type: string(d.Kind)})
+		v.Deps = append(v.Deps, DepView{Name: d.Name, Type: string(d.Kind), What: d.What, Use: d.Use})
 	}
+	v.Facts = p.Facts
 	for _, pkg := range p.Packages {
 		v.Packages = append(v.Packages, PackageView{Filename: pkg.Filename, Size: pkg.Size})
 	}

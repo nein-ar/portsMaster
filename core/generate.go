@@ -20,6 +20,7 @@ import (
 type outputs struct {
 	search  []byte
 	commits []byte
+	recent  []CommitView
 }
 
 // generator materialises the Djot content tree and its data files
@@ -102,7 +103,7 @@ func (g *generator) generate(t *model.Tree, st *stats.Stats) (outputs, error) {
 	if err != nil {
 		return outputs{}, err
 	}
-	return outputs{search: search, commits: commitJSON}, nil
+	return outputs{search: search, commits: commitJSON, recent: commits}, nil
 }
 
 // finish removes the generated sources that are no longer produced

@@ -22,6 +22,8 @@ type spc struct{}
 
 func (spc) Skip(rel string) bool { return rel == "bundles" }
 
+func (spc) Lists(string) bool { return false }
+
 func (spc) Read(p *model.Port) error {
 	info := scan.Content(p, infoFile)
 	if info == nil {

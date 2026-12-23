@@ -42,7 +42,7 @@
 		<span><strong>{{ .total_ports }}</strong> total ports</span>
 		<span><strong>{{ .updated_this_week }}</strong> updated this week</span>
 		<span><strong>{{ len .categories }}</strong> categories</span>
-		<span><strong>{{ .broken_count }}</strong> building failed</span>
+		{{ if gt .build.total 0 }}<span><strong>{{ .broken_count }}</strong> building failed</span>{{ end }}
 		<span>last update: {{ date "2006-01-02 15:04" .last_update }} UTC</span>
 	</div>
 	{{ end }}

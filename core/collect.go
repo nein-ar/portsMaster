@@ -44,7 +44,7 @@ func collect(ctx context.Context, cfg *config.Config, d *Distro, objects *cache.
 			log.Printf("warning: build status: %v", err)
 		}
 	}
-	if tree.History, err = history.Read(cfg.PortsPath, ports, objects); err != nil {
+	if tree.History, err = history.Read(cfg.PortsPath, d.History, ports, objects); err != nil {
 		log.Printf("warning: %v", err)
 	}
 	for _, p := range ports {

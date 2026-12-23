@@ -18,6 +18,14 @@ const (
 type Dependency struct {
 	Name string  `json:"name"`
 	Kind DepKind `json:"kind"`
+	What string  `json:"what,omitempty"` // which part of it is used
+	Use  string  `json:"use,omitempty"`  // the flag it is wanted under
+}
+
+// Fact is something a recipe format says that the others do not
+type Fact struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
 }
 
 // File is one file of a recipe directory, Content nil when it is too large to
@@ -83,6 +91,7 @@ type Port struct {
 
 	Provides    []string     `json:"provides,omitempty"`
 	Deps        []Dependency `json:"deps,omitempty"`
+	Facts       []Fact       `json:"facts,omitempty"`
 	Files       []File       `json:"files,omitempty"`
 	RecipeLines int          `json:"recipe_lines"`
 

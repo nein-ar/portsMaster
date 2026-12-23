@@ -23,7 +23,10 @@ import (
 	"github.com/nein-ar/dejot/ssg"
 )
 
-const baseTheme = "base"
+const (
+	baseTheme = "base"
+	feedName  = "feed.xml"
+)
 
 // Engine owns one build: collect, materialise Djot sources and hand them to
 // the site generator. Each stage has its own cache and can prove it has nothing
@@ -40,39 +43,10 @@ func NewEngine(cfg *config.Config, d *Distro) *Engine {
 
 // Run executes one build
 func (e *Engine) Run(ctx context.Context) error {
-	tree, err := collect(ctx, e.cfg, e.distro, e.objects)
+	site, err := e.Load(ctx)
 	if err != nil {
-		return fmt.Errorf("collection: %w", err)
+		return err
 	}
-
-	gen, err := newGenerator(e.cfg)
-	if err != nil {
-		return fmt.Errorf("source generation: %w", err)
-	}
-	out, err := gen.generate(tree, stats.Of(tree, time.Now()))
-	if err != nil {
-		return fmt.Errorf("source generation: %w", err)
-	}
-	if err := gen.finish(); err != nil {
-		return fmt.Errorf("source cleanup: %w", err)
-	}
-
-	siteCfg := e.siteConfig()
-	site, err := ssg.Load(siteCfg)
-	if err != nil {
-		return fmt.Errorf("content load: %w", err)
-	}
-	site.AddOutput("ports.json", out.search)
-	site.AddOutput("commits.json", out.commits)
-	if e.cfg.Fortunes != "" {
-		script, err := e.fortunes(siteCfg)
-		if err != nil {
-			log.Printf("warning: fortunes: %v", err)
-		} else if script != nil {
-			site.AddOutput("assets/fortunes.js", script)
-		}
-	}
-
 	result, err := site.Build()
 	if err != nil {
 		return fmt.Errorf("site build: %w", err)
@@ -86,6 +60,54 @@ func (e *Engine) Run(ctx context.Context) error {
 		return fmt.Errorf("cache cleanup: %w", err)
 	}
 	return nil
+}
+
+// Load collects the tree, writes the sources and returns the site of them,
+// ready to build
+func (e *Engine) Load(ctx context.Context) (*ssg.Site, error) {
+	tree, err := collect(ctx, e.cfg, e.distro, e.objects)
+	if err != nil {
+		return nil, fmt.Errorf("collection: %w", err)
+	}
+
+	gen, err := newGenerator(e.cfg)
+	if err != nil {
+		return nil, fmt.Errorf("source generation: %w", err)
+	}
+	out, err := gen.generate(tree, stats.Of(tree, time.Now()))
+	if err != nil {
+		return nil, fmt.Errorf("source generation: %w", err)
+	}
+	if err := gen.finish(); err != nil {
+		return nil, fmt.Errorf("source cleanup: %w", err)
+	}
+
+	siteCfg := e.siteConfig()
+	site, err := ssg.Load(siteCfg)
+	if err != nil {
+		return nil, fmt.Errorf("content load: %w", err)
+	}
+	site.AddOutput("ports.json", out.search)
+	site.AddOutput("commits.json", out.commits)
+	if e.cfg.Feed {
+		site.AddTemplateOutput(feedName, feedName, map[string]any{
+			"title":       e.cfg.Title,
+			"description": e.cfg.Description,
+			"domain":      e.cfg.Domain,
+			"source":      e.cfg.SourceCodeURL,
+			"commits":     out.recent,
+		})
+	}
+	if e.cfg.Fortunes != "" {
+		script, err := e.fortunes(siteCfg)
+		if err != nil {
+			log.Printf("warning: fortunes: %v", err)
+		} else if script != nil {
+			site.AddOutput("assets/fortunes.js", script)
+		}
+	}
+
+	return site, nil
 }
 
 func (e *Engine) siteConfig() *ssg.Config {
@@ -119,6 +141,7 @@ func (e *Engine) siteConfig() *ssg.Config {
 		"footer_url":      cfg.FooterURL,
 		"source_code_url": cfg.SourceCodeURL,
 		"favicon":         cfg.Favicon,
+		"feed":            cfg.Feed,
 		"extra_css":       cfg.ExtraCSS,
 		"extra_js":        cfg.ExtraJS,
 		"nav_links":       nav,

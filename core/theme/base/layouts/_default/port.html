@@ -32,7 +32,8 @@
 			{{ if .upstream }}
 			<p> | <strong>upstream:</strong> <a href="{{ .upstream }}">{{ .upstream }}</a></p>
 			{{ end }}
-			<p> | <strong>package path:</strong> <code class="text-tiny">{{ .category }}/{{ .name }}</code></p>
+			<p> | <strong>package path:</strong> <code class="text-tiny">{{ .category }}/{{ .name }}</code></p>{{ range .facts }}
+			<p> | <strong>{{ .name }}:</strong> {{ .value }}</p>{{ end }}
 			{{ if .provides }}
 			<p> | <strong>provides:</strong>
 				{{ range $i, $prov := .provides }}
@@ -60,13 +61,13 @@
 				<span class="dep-type"> [run]</span>
 				{{ else if eq .type "link" }}
 				<span class="dep-type"> [link]</span>
-				{{ end }}
+				{{ end }}{{ with .use }}<span class="dep-type"> with {{ . }}</span>{{ end }}
 			</li>
 			{{ end }}
 		</ul>
 		{{ else }}
 		<p class="text-meta">no dependencies.</p>
-		{{ end }}
+		{{ end }}{{ template "partials/port-after-deps.html" (dict "port" . "ports" $ports "page" $.Page) }}
 
 		{{ if .packages }}
 		<div class="section-header mt-30">binary packages</div>
@@ -108,7 +109,7 @@
 	</div>
 
 	<div class="ci-section">
-		<div class="section-header">ci &amp; build status</div>
+		{{ if gt $.Site.Data.site.build.total 0 }}<div class="section-header">ci &amp; build status</div>
 		{{ if .ci }}
 		<div class="ci-data-box">
 			<div class="stat-row">
@@ -159,7 +160,7 @@
 		</div>
 		{{ else }}
 		<p class="text-meta">no ci data available for this port.</p>
-		{{ end }}
+		{{ end }}{{ end }}
 
 		{{ if .commits }}
 		<div class="section-header mt-30">recent changes</div>

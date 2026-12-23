@@ -22,12 +22,18 @@ import (
 
 // Reader knows one recipe format
 type Reader interface {
-	// Read fills a port from its recipe directory. p has its category, name and
-	// directory set
+	// Read fills a port from its recipe directory. p has its category, name,
+	// directory and files set
 	Read(p *model.Port) error
+	// Lists reports whether the files of a subdirectory of a port are its own,
+	// to be shown with it
+	Lists(dir string) bool
 	// Skip reports what is not part of the tree, by path from its root
 	Skip(rel string) bool
 }
+
+// ErrNotPort is returned by a reader for a directory that holds no recipe
+var ErrNotPort = errors.New("not a port")
 
 // version changes with what a parsed port holds, so that no old one is used
 const version = "2"
@@ -83,6 +89,9 @@ func Scan(ctx context.Context, root string, r Reader, objects *cache.Objects) ([
 	var cats []*model.Category
 	var ports []*model.Port
 	for _, f := range all {
+		if errors.Is(f.err, ErrNotPort) {
+			continue
+		}
 		if f.err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", model.Key(f.category, f.name), f.err))
 			continue
@@ -178,7 +187,7 @@ func walk(p *model.Port, r Reader) (string, []model.File, error) {
 		}
 		sum := blake3.Sum256(data)
 		entries = append(entries, fmt.Sprintf("%s|%d|%x;", rel, len(data), sum))
-		if !strings.Contains(rel, "/") {
+		if dir := path.Dir(rel); dir == "." || r.Lists(dir) {
 			f := model.File{Name: rel}
 			if info.Size() < showLimit {
 				// an empty file is shown, so its content is not nil
