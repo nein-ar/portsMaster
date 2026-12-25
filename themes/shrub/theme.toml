@@ -1,3 +1,0 @@
-name = "shrub"
-extends = "derive"
-description = "Shrub's design: masthead, wording and terminal log styling."

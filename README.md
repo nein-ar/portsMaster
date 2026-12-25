@@ -9,12 +9,15 @@ package in [`dejot`](https://github.com/nein-ar/dejot).
 The split keeps each side small. The site generator only sees pages and data.
 The port collector only sees ports and git.
 
-## Modules
+## Use
 
-| Path | Module | What it holds |
-| --- | --- | --- |
-| `core/` | `github.com/nein-ar/portsMaster/core` | the engine and the base theme, for any port tree |
-| `.` | `github.com/nein-ar/portsMaster` | the Derive Linux site: `derive/` and `themes/` |
+The engine is the module `github.com/nein-ar/portsMaster/core`. It knows no
+distribution. A site is a repository of its own that holds this one as the
+submodule `portsMaster`, the reader of its recipe format, its themes and its
+`config.toml`:
+
+- [ports.derivelinux.nein.ar](https://github.com/nein-ar/ports.derivelinux.nein.ar)
+- [ports.mice.nein.ar](https://github.com/nein-ar/ports.mice.nein.ar)
 
 A distribution gives `core` a `Distro`: a `scan.Reader` for its recipe format,
 and optionally a decoder of its build status, a lister of its packages and its
@@ -22,56 +25,41 @@ themes. `core.Main(distro)` is then the whole command.
 
 ```go
 func main() {
-	core.Main(&core.Distro{Reader: myRecipes{}, Themes: myThemes})
+	core.Main(&core.Distro{Reader: myRecipes{}})
 }
 ```
 
-## Build
+In its `go.mod`:
+
+```text
+replace github.com/nein-ar/portsMaster/core => ./portsMaster/core
+```
+
+## Build a site
+
+In the repository of the site:
 
 ```sh
-make
-./portsMaster --config config.toml
+git submodule update --init
+go run . --config config.toml
 ```
 
 Flags:
 
 ```sh
-./portsMaster --config config.toml --theme xplshn
-./portsMaster --config config.toml --serve --watch
+go run . --config config.toml --theme NAME
+go run . --config config.toml --serve --watch
 ```
 
 ## Themes
 
-The config sets the default theme:
+The config names the theme, `themes_dir` holds it, and `--theme NAME` overrides
+it and stores the choice in `.cache/theme`.
 
-```toml
-theme = "shrub"
-```
-
-`shrub` is Shrub's design and the default. `xplshn` is xplshn's design. The
-command line flag `--theme xplshn` overrides the config and stores the choice in
-`.cache/theme`.
-
-Both themes build the same pages. They differ in CSS and in a few blocks that
-one design shows and the other hides. Every page loads
-`assets/theme-switch.js`. When JavaScript is available, the footer shows:
-
-```text
-Press [C] to change theme. Currently using Shrub's.
-```
-
-Pressing `C` switches to the other design, updates the text, and stores the
-choice in `localStorage`. A visitor without JavaScript sees the theme from the
-config or the last `--theme` flag. The switcher stays hidden.
-
-The shared markup lives in `core/theme/base/`, which the program carries.
-`themes/derive/` extends it with what is Derive's own: the two skins, the
-masthead and links, the footer line and the pages that differ between the skins.
-`themes/shrub/` and `themes/xplshn/` extend `derive` and only name the design.
-
-A theme changes a part of the base by having a partial of the same name:
-`styles`, `scripts`, `top-bar`, `site-mark`, `footer-note` or
-`stats-overview`.
+The shared markup lives in `core/theme/base/`, which the program carries. A
+theme of a site extends `base`, or another theme of the site that does. It
+changes a part of the base by having a partial of the same name: `styles`,
+`scripts`, `top-bar`, `site-mark`, `footer-note` or `stats-overview`.
 
 ## Sources and outputs
 
@@ -103,20 +91,11 @@ work.
 ## Port formats
 
 A tree is `<category>/<name>/` directories. Every regular file of a recipe
-directory gets a page in the file viewer. The Derive reader takes the `spc`
-files under
-`ports/<category>/<name>/`:
-
-- `info`: `name`, `version`, `release`, `description`, `license`, `upstream`,
-  `maintainer`, `provides`
-- `deps`: `.` build, `>` run, `/` link, a bare name link
-- `ndmake.sh`: counted for recipe complexity
-- a `BROKEN` marker marks the port broken
-
-Build status, packages and git history are optional. A missing source is warned
-about and does not fail the build. The theme renders what it has. The tree may
-be a repository or a directory of one; in that case only the commits that touch
-it count.
+directory gets a page in the file viewer. What the files of a recipe mean is the
+reader of the site. Build status, packages and git history are optional. A
+missing source is warned about and does not fail the build. The theme renders
+what it has. The tree may be a repository or a directory of one; in that case
+only the commits that touch it count.
 
 ## Templates
 

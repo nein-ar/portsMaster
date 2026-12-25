@@ -1,13 +1,7 @@
-.PHONY: build run test clean
-
-build:
-	go build -o portsMaster .
+.PHONY: test clean
 
 test:
-	go test ./... ./core/...
-
-run: build
-	./portsMaster
+	cd core && go test ./...
 
 clean:
-	rm -rf ./public ./.cache ./content ./data ./portsMaster
+	cd core && go clean ./...
