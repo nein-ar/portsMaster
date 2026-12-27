@@ -22,6 +22,8 @@ type Distro struct {
 	// Target names a column of the build matrix, and the targets whose build
 	// serves it when it has none of its own, best first
 	Target func(target string) (label string, fallbacks []string)
+	// Icons names the picon+ drawing of the files a recipe is made of, by name
+	Icons map[string]string
 	// Releases reads what was published under dir, newest first. ports is the
 	// directory the ports are read from
 	Releases func(dir, ports string) ([]*model.Release, error)

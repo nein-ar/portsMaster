@@ -15,14 +15,15 @@
 		<p> | <strong>sha256:</strong> <code class="text-tiny">{{ .sha256 }}</code></p>
 	</div>
 
-	<div class="section-header">packages: {{ len .packages }}, installed: {{ .installed }}</div>
+	<div class="section-header">packages: {{ len .packages }}, preinstalled: {{ .installed }}</div>
+	<p class="text-meta">preinstalled: part of the system the image boots. optional: carried on the image, to be installed from it.</p>
 	<table>
 		<thead>
 			<tr>
 				<th>package</th>
 				<th>version</th>
-				<th>on the image</th>
-				<th>recipe at this release</th>
+				<th>state</th>
+				<th>recipe at release</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -30,8 +31,13 @@
 			<tr>
 				<td>{{ $dp := index $ports.by_key .port }}{{ if $dp }}<a href="{{ href $.Page.Path (printf "/ports/%s/%s/index.html" $dp.category $dp.name) }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</td>
 				<td class="version">{{ .version }}</td>
-				<td class="version">{{ if .installed }}installed{{ else }}to install{{ end }}</td>
-				<td class="text-tiny"><a href="{{ .recipe }}">folder</a>{{ range .files }} <a href="{{ .url }}">{{ .name }}</a>{{ end }}</td>
+				<td class="version">{{ if .installed }}preinstalled{{ else }}optional{{ end }}</td>
+				<td>
+					<details>
+						<summary>{{ len .files }} files</summary>
+						{{ template "partials/file-list.html" (dict "files" .files "folder" .recipe "named" $.Site.Params.file_icons "page" $.Page.Path) }}
+					</details>
+				</td>
 			</tr>
 			{{ end }}
 		</tbody>

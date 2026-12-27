@@ -23,6 +23,9 @@ A distribution gives `core` a `Distro`: a `scan.Reader` for its recipe format,
 and optionally a decoder of its build status, a lister of its packages, a reader
 of its releases and its themes. `core.Main(distro)` is then the whole command.
 
+The files of a port have icons of picon+ by their names. `Distro.Icons` names
+the glyph of a file only the distribution knows, such as its recipe.
+
 ```go
 func main() {
 	core.Main(&core.Distro{Reader: myRecipes{}})

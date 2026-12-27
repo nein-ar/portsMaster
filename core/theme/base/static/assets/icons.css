@@ -1,0 +1,38 @@
+/* picon+, the icon font of WLDE, from one address for every nein.ar site: to a
+   browser they are one site, which downloads it once and keeps it. the address
+   is put here by scripts/font.sh of ports.mice.nein.ar, which serves it
+*/
+@font-face {
+	font-family: picon;
+	font-display: block;
+	src: url("https://ports.mice.nein.ar/fonts/picon-plus.69435912.woff2") format("woff2");
+}
+
+.picon,
+.picon-compose {
+	font-family: picon !important;
+	text-decoration: none;
+}
+
+/* the extension is written over the lower right of the file, the ground behind
+   it cutting the drawing as a mark of picon+ does
+*/
+.picon-compose {
+	position: relative;
+	display: inline-block;
+	margin-right: 1.5em;
+}
+
+.picon-child {
+	position: absolute;
+	left: 45%;
+	bottom: -0.15em;
+	padding: 0 1px;
+	background: var(--bg);
+	font: 700 0.6em/1 monospace;
+}
+
+/* the files of a recipe at a release, closed until asked for */
+details > summary { cursor: pointer; }
+.release-entry { padding: 4px 0; }
+.release-entry .dep-type { margin-left: 8px; }

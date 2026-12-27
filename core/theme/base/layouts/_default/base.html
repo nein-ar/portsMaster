@@ -13,6 +13,7 @@
 	{{ if .Site.Params.feed }}
 	<link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ href .Page.Path "/feed.xml" }}"/>
 	{{ end }}
+	<link rel="stylesheet" href="{{ href .Page.Path (asset "assets/icons.css") }}"/>
 	{{ template "partials/styles.html" . }}
 	{{ range .Site.Params.extra_css }}
 	<link rel="stylesheet" href="{{ href $.Page.Path (asset .) }}"/>

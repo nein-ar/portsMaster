@@ -133,6 +133,7 @@ func (e *Engine) siteConfig() *ssg.Config {
 		"extra_css":       cfg.ExtraCSS,
 		"extra_js":        cfg.ExtraJS,
 		"nav_links":       nav,
+		"file_icons":      e.distro.Icons,
 	}
 	if e.distro.Params != nil {
 		maps.Copy(sc.Params, e.distro.Params(cfg))

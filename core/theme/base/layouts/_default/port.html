@@ -86,43 +86,23 @@
 
 		{{ if .files }}
 		<div class="section-header">files</div>
-		<ul class="dep-list">
-			{{ range .files }}
-			{{ if ne .name "ci_log.txt" }}
-			<li class="dep-item">
-				{{ template "partials/file-icon.html" (dict "name" .name) }}
-				{{ if .url }}
-				<a href="{{ href $.Page.Path .url }}" target="_blank">{{ .name }}</a>
-				{{ else }}
-				<span>{{ .name }}</span>
-				{{ end }}
-			</li>
-			{{ end }}
-			{{ end }}
-		</ul>
+		{{ template "partials/file-list.html" (dict "files" .files "named" $.Site.Params.file_icons "page" $.Page.Path) }}
 		{{ end }}{{ with $.Site.Data.releases }}{{ with index .by_port $p.key }}
 
 		<div class="section-header">images</div>
-		<table>
-			<thead>
-				<tr>
-					<th>release</th>
-					<th>image</th>
-					<th>version</th>
-					<th>recipe at this release</th>
-				</tr>
-			</thead>
-			<tbody>
-				{{ range . }}
-				<tr>
-					<td class="version">{{ .tag }}</td>
-					<td class="text-tiny"><a href="{{ href $.Page.Path .page }}">{{ .image }}</a>{{ if not .installed }} (to install){{ end }}</td>
-					<td class="version">{{ .version }}</td>
-					<td class="text-tiny"><a href="{{ .recipe }}">folder</a>{{ range .files }} <a href="{{ .url }}">{{ .name }}</a>{{ end }}</td>
-				</tr>
-				{{ end }}
-			</tbody>
-		</table>{{ end }}{{ end }}
+		<p class="text-meta">preinstalled: part of the system the image boots. optional: carried on the image, to be installed from it.</p>
+		<ul class="dep-list">
+			{{ range . }}
+			<li class="release-entry">
+				<a href="{{ href $.Page.Path .page }}" class="text-bold">{{ .image }}</a>
+				<span class="dep-type">{{ .version }}, {{ if .installed }}preinstalled{{ else }}optional{{ end }}</span>
+				<details>
+					<summary>recipe at release {{ .tag }}, {{ len .files }} files</summary>
+					{{ template "partials/file-list.html" (dict "files" .files "folder" .recipe "named" $.Site.Params.file_icons "page" $.Page.Path) }}
+				</details>
+			</li>
+			{{ end }}
+		</ul>{{ end }}{{ end }}
 	</div>
 
 	<div class="ci-section">

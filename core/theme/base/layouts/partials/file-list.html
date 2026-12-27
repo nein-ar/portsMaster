@@ -1,0 +1,20 @@
+<ul class="dep-list">
+	{{ with .folder }}
+	<li class="dep-item">
+		<span class="picon">folder</span>
+		<a href="{{ . }}" target="_blank">whole folder</a>
+	</li>
+	{{ end }}
+	{{ range .files }}
+	{{ if ne .name "ci_log.txt" }}
+	<li class="dep-item">
+		{{ template "partials/file-icon.html" (dict "name" .name "named" $.named) }}
+		{{ if .url }}
+		<a href="{{ href $.page .url }}" target="_blank">{{ .name }}</a>
+		{{ else }}
+		<span>{{ .name }}</span>
+		{{ end }}
+	</li>
+	{{ end }}
+	{{ end }}
+</ul>
