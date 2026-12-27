@@ -35,9 +35,6 @@ type Reader interface {
 // ErrNotPort is returned by a reader for a directory that holds no recipe
 var ErrNotPort = errors.New("not a port")
 
-// version changes with what a parsed port holds, so that no old one is used
-const version = "2"
-
 const (
 	// larger files are listed but not shown
 	showLimit = 5 << 20
@@ -131,7 +128,7 @@ func read(root, category, name string, r Reader, objects *cache.Objects) (*model
 	}
 
 	key := "port:" + p.Key()
-	stored := cache.Hash([]byte(version), []byte(p.Dir), []byte(hash))
+	stored := cache.Hash([]byte(p.Dir), []byte(hash))
 	var cached model.Port
 	if objects != nil && objects.Get(key, stored, &cached) {
 		return &cached, nil

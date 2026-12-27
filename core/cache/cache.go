@@ -23,8 +23,23 @@ func Hash(parts ...[]byte) string {
 	return hex.EncodeToString(h.Sum(nil))
 }
 
+// program is a hash of the running program. what one program derived is stale for
+// another, which may read the same input differently
+var program = sync.OnceValues(func() (string, error) {
+	path, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	return Hash(data), nil
+})
+
 // Objects stores derived JSON values by key, invalid once the hash they were
-// stored under changes. Parsed ports, history and build logs share it.
+// stored under or the program changes. Parsed ports, history and build logs
+// share it.
 type Objects struct {
 	dir  string
 	mu   sync.Mutex
@@ -48,12 +63,17 @@ func (c *Objects) filename(key string) string {
 // Get decodes a cached value when its hash matches. A miss, a hash change and
 // unreadable data all mean that it is not cached.
 func (c *Objects) Get(key, hash string, value any) bool {
+	// a program that cannot be read is told by Put, which follows the miss
+	own, err := program()
+	if err != nil {
+		return false
+	}
 	data, err := os.ReadFile(filepath.Join(c.dir, c.filename(key)))
 	if err != nil {
 		return false
 	}
 	var e entry
-	if json.Unmarshal(data, &e) != nil || e.Hash != hash || e.Key != key {
+	if json.Unmarshal(data, &e) != nil || e.Hash != Hash([]byte(own), []byte(hash)) || e.Key != key {
 		return false
 	}
 	if json.Unmarshal(e.Value, value) != nil {
@@ -68,7 +88,11 @@ func (c *Objects) Put(key, hash string, value any) error {
 	if err != nil {
 		return err
 	}
-	data, err := json.Marshal(entry{Key: key, Hash: hash, Value: raw})
+	own, err := program()
+	if err != nil {
+		return err
+	}
+	data, err := json.Marshal(entry{Key: key, Hash: Hash([]byte(own), []byte(hash)), Value: raw})
 	if err != nil {
 		return err
 	}
