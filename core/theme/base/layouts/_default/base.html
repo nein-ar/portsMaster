@@ -53,7 +53,8 @@
 	<footer>
 		{{ $src := .Site.Params.source_code_url }}
 		{{ .Site.Params.footer_text }} - Source: <a href="{{ $src }}">{{ trimPrefix (trimPrefix $src "https://") "http://" }}</a><br/>
-		{{ template "partials/footer-note.html" . }}
+		{{ template "partials/footer-note.html" . }}<br/>
+		built<span class="stamp-colon">:</span> {{ template "partials/stamp.html" now }}
 	</footer>
 </body>
 </html>

@@ -88,7 +88,7 @@ func New() *Config {
 		PortsPath:   "ports",
 		AssetsDir:   "assets",
 		Theme:       "base",
-		ExtraJS:     []string{"assets/search.js", "assets/commits.js", "assets/builds.js"},
+		ExtraJS:     []string{"assets/search.js", "assets/ago.js", "assets/commits.js", "assets/builds.js"},
 		ThemesDir:   "themes",
 		LayoutsDir:  "layouts",
 		ContentDir:  "content",
