@@ -212,6 +212,7 @@ type Tree struct {
 	Categories []*Category
 	Ports      []*Port
 	History    History
+	Releases   []*Release // newest first
 	// Updated is the newest fact about the tree
 	Updated time.Time
 }

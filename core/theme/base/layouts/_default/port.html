@@ -100,7 +100,29 @@
 			{{ end }}
 			{{ end }}
 		</ul>
-		{{ end }}
+		{{ end }}{{ with $.Site.Data.releases }}{{ with index .by_port $p.key }}
+
+		<div class="section-header">images</div>
+		<table>
+			<thead>
+				<tr>
+					<th>release</th>
+					<th>image</th>
+					<th>version</th>
+					<th>recipe at this release</th>
+				</tr>
+			</thead>
+			<tbody>
+				{{ range . }}
+				<tr>
+					<td class="version">{{ .tag }}</td>
+					<td class="text-tiny"><a href="{{ href $.Page.Path .page }}">{{ .image }}</a>{{ if not .installed }} (to install){{ end }}</td>
+					<td class="version">{{ .version }}</td>
+					<td class="text-tiny"><a href="{{ .recipe }}">folder</a>{{ range .files }} <a href="{{ .url }}">{{ .name }}</a>{{ end }}</td>
+				</tr>
+				{{ end }}
+			</tbody>
+		</table>{{ end }}{{ end }}
 	</div>
 
 	<div class="ci-section">

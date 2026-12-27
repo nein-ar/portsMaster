@@ -92,6 +92,11 @@ func (g *generator) generate(t *model.Tree, st *stats.Stats) (outputs, error) {
 				viewerSource(key, name, viewerURL(p, name), model.IsImage(name))
 		}
 	}
+	if v := releasePages(t.Releases, pages); v != nil {
+		if err := g.writeJSON("releases.json", v); err != nil {
+			return outputs{}, err
+		}
+	}
 	for name, source := range pages {
 		if err := g.content.write(name, []byte(source)); err != nil {
 			return outputs{}, err

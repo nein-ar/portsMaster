@@ -1,0 +1,32 @@
+<div class="breadcrumb">
+	<a href="{{ href .Page.Path "/index.html" }}">home</a> / releases
+</div>
+
+<div class="main-content">
+	{{ range .Site.Data.releases.list }}
+	<div class="section-header">{{ .tag }}</div>
+	<p class="text-meta"><a href="{{ .url }}">release</a> | commit <code class="text-tiny">{{ printf "%.12s" .commit }}</code></p>
+	<table>
+		<thead>
+			<tr>
+				<th>image</th>
+				<th>of</th>
+				<th class="text-right">packages</th>
+				<th class="text-right">installed</th>
+				<th>download</th>
+			</tr>
+		</thead>
+		<tbody>
+			{{ range .images }}
+			<tr>
+				<td><a href="{{ href $.Page.Path .page }}">{{ .name }}</a></td>
+				<td class="text-tiny">{{ range .facts }}{{ .name }} {{ .value }} {{ end }}</td>
+				<td class="text-right">{{ len .packages }}</td>
+				<td class="text-right">{{ .installed }}</td>
+				<td class="text-tiny"><a href="{{ .url }}">iso</a></td>
+			</tr>
+			{{ end }}
+		</tbody>
+	</table>
+	{{ end }}
+</div>

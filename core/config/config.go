@@ -41,6 +41,8 @@ type Config struct {
 	CacheDir  string `toml:"cache_dir"`
 	AssetsDir string `toml:"assets_dir"`
 	CIStatus  string `toml:"ci_status"`
+	// ReleasesPath holds what each release published, none for no release pages
+	ReleasesPath string `toml:"releases_path"`
 
 	// Targets are the columns of the build matrix, none for no matrix
 	Targets []string `toml:"targets"`

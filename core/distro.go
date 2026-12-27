@@ -22,6 +22,9 @@ type Distro struct {
 	// Target names a column of the build matrix, and the targets whose build
 	// serves it when it has none of its own, best first
 	Target func(target string) (label string, fallbacks []string)
+	// Releases reads what was published under dir, newest first. ports is the
+	// directory the ports are read from
+	Releases func(dir, ports string) ([]*model.Release, error)
 	// Packages adds the built packages found below root to their ports
 	Packages func(root string, ports []*model.Port) error
 	// Themes the program carries, by name, besides the base theme

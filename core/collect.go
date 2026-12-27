@@ -45,6 +45,11 @@ func collect(ctx context.Context, cfg *config.Config, d *Distro, objects *cache.
 			log.Printf("warning: build status: %v", err)
 		}
 	}
+	if dir := cfg.ReleasesPath; d.Releases != nil && dir != "" {
+		if tree.Releases, err = d.Releases(dir, cfg.PortsPath); err != nil {
+			log.Printf("warning: releases: %v", err)
+		}
+	}
 	if tree.History, err = history.Read(cfg.PortsPath, d.History, ports, objects); err != nil {
 		log.Printf("warning: %v", err)
 	}

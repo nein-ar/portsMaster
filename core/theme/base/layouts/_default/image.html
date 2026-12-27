@@ -1,0 +1,40 @@
+{{ $ports := .Site.Data.ports }}
+{{ $r := index .Site.Data.releases.images .Page.Params.image }}
+{{ with index $r.images 0 }}
+<div class="breadcrumb">
+	<a href="{{ href $.Page.Path "/index.html" }}">home</a> / <a href="{{ href $.Page.Path "/releases/index.html" }}">releases</a> / {{ $r.tag }}
+</div>
+
+<div class="main-content">
+	<div class="section-header">{{ .name }}</div>
+	<div class="port-info">
+		<p><strong>release:</strong> <a href="{{ $r.url }}">{{ $r.tag }}</a></p>
+		<p> | <strong>commit:</strong> <code class="text-tiny">{{ $r.commit }}</code></p>{{ range .facts }}
+		<p> | <strong>{{ .name }}:</strong> {{ .value }}</p>{{ end }}
+		<p> | <strong>download:</strong> <a href="{{ .url }}">{{ .name }}</a></p>
+		<p> | <strong>sha256:</strong> <code class="text-tiny">{{ .sha256 }}</code></p>
+	</div>
+
+	<div class="section-header">packages: {{ len .packages }}, installed: {{ .installed }}</div>
+	<table>
+		<thead>
+			<tr>
+				<th>package</th>
+				<th>version</th>
+				<th>on the image</th>
+				<th>recipe at this release</th>
+			</tr>
+		</thead>
+		<tbody>
+			{{ range .packages }}
+			<tr>
+				<td>{{ $dp := index $ports.by_key .port }}{{ if $dp }}<a href="{{ href $.Page.Path (printf "/ports/%s/%s/index.html" $dp.category $dp.name) }}">{{ .name }}</a>{{ else }}{{ .name }}{{ end }}</td>
+				<td class="version">{{ .version }}</td>
+				<td class="version">{{ if .installed }}installed{{ else }}to install{{ end }}</td>
+				<td class="text-tiny"><a href="{{ .recipe }}">folder</a>{{ range .files }} <a href="{{ .url }}">{{ .name }}</a>{{ end }}</td>
+			</tr>
+			{{ end }}
+		</tbody>
+	</table>
+</div>
+{{ end }}

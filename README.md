@@ -20,8 +20,8 @@ submodule `portsMaster`, the reader of its recipe format, its themes and its
 - [ports.mice.nein.ar](https://github.com/nein-ar/ports.mice.nein.ar)
 
 A distribution gives `core` a `Distro`: a `scan.Reader` for its recipe format,
-and optionally a decoder of its build status, a lister of its packages and its
-themes. `core.Main(distro)` is then the whole command.
+and optionally a decoder of its build status, a lister of its packages, a reader
+of its releases and its themes. `core.Main(distro)` is then the whole command.
 
 ```go
 func main() {
@@ -87,6 +87,13 @@ Each stage has a content key:
 
 A second run on an unchanged tree prints `site: up to date` and does no site
 work.
+
+## Releases
+
+A distribution with a `Releases` reader and a `releases_path` in its config gets
+a page for every release, one for every image of it, and on each port page the
+images that carry the port, with the recipe files as they were at the commit of
+the release. Without them the site has no trace of releases.
 
 ## Port formats
 
