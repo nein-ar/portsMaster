@@ -49,6 +49,7 @@ func collect(ctx context.Context, cfg *config.Config, d *Distro, objects *cache.
 		if tree.Releases, err = d.Releases(dir, cfg.PortsPath); err != nil {
 			log.Printf("warning: releases: %v", err)
 		}
+		addShipped(tree.Releases, cfg.Targets, ports)
 	}
 	if tree.History, err = history.Read(cfg.PortsPath, d.History, ports, objects); err != nil {
 		log.Printf("warning: %v", err)
@@ -93,6 +94,34 @@ func addBuilds(d *Distro, status, dir string, targets []string, ports []*model.P
 		byTargets(p.Builds, targets)
 	}
 	return nil
+}
+
+// addShipped counts what the releases carry as built: a package of a release was built for its target. the build
+// status tells more of a build, so it speaks unless it is behind the recipe. releases come newest first
+func addShipped(releases []*model.Release, targets []string, ports []*model.Port) {
+	byKey := make(map[string]*model.Port, len(ports))
+	for _, p := range ports {
+		byKey[p.Key()] = p
+	}
+	seen := make(map[[2]string]bool)
+	for _, r := range releases {
+		for _, img := range r.Images {
+			for _, s := range img.Packages {
+				p := byKey[s.Port]
+				if p == nil || s.Target == "" || seen[[2]string{s.Port, s.Target}] {
+					continue
+				}
+				seen[[2]string{s.Port, s.Target}] = true
+				shipped := model.Build{Target: s.Target, Version: s.Version, Status: model.Succeeded}
+				if b := p.BuildFor(s.Target); b == nil {
+					p.Builds = append(slices.Clip(p.Builds), &shipped)
+					byTargets(p.Builds, targets)
+				} else if p.Stale(b) {
+					*b = shipped
+				}
+			}
+		}
+	}
 }
 
 // updated is the newest observable fact about the tree. It is not the time of
